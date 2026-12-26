@@ -66,6 +66,18 @@ Membutuhkan modul `database` dan `session`.
 - `EmailConfigure(array $config): array` — driver `'log'` (default aman untuk development) atau `'mail'`, `from_address`, `from_name`, `log_file`.
 - `SendEmail(string $to, string $subject, string $body, array $headers = [], bool $isHtml = false): array` — memvalidasi format email dan memblokir *CRLF header injection*.
 
+### 10. `middleware` (`UseModule('middleware')`)
+- `SecurityHeadersMiddleware(array $overrides = []): callable` — menambahkan `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, dan `Strict-Transport-Security` (saat HTTPS).
+- `RequestLoggerMiddleware(string $level = 'INFO'): callable` — mencatat metode, path, status HTTP, dan durasi request ke `DenovaLog()`.
+- `CsrfMiddleware(string $fieldName = '_csrf', array $exceptPaths = []): callable` — memverifikasi token CSRF pada metode `POST`/`PUT`/`PATCH`/`DELETE`.
+- `RequireJsonMiddleware(): callable` — menolak `POST`/`PUT`/`PATCH` tanpa `Content-Type: application/json` (`415`).
+
+### 11. `notification` (`UseModule('notification')`)
+- `NotificationConfigure(array $config): array`
+- `Notify(string $recipient, string $title, string $message, string $type = 'info', ?array $channels = null, array $data = []): array` — channel yang didukung: `'in_app'`, `'log'`, dan `'email'` (memakai modul `email`).
+- `GetNotifications(?string $recipient = null, bool $unreadOnly = false): array`
+- `MarkNotificationRead(string $notificationId): bool`, `NotificationCount(?string $recipient = null, bool $unreadOnly = true): int`, `ClearNotifications(?string $recipient = null): int`.
+
 ## Membuat Modul Sendiri
 
 Gunakan CLI:

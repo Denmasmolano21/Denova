@@ -1,0 +1,7 @@
+{
+    "name": "middleware",
+    "version": "0.2.0",
+    "description": "Reusable HTTP middleware presets for security headers, request logging, CSRF protection, and JSON enforcement.",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}

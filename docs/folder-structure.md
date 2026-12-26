@@ -21,6 +21,8 @@ denova/
 │   ├── cache/
 │   ├── database/
 │   ├── email/
+│   ├── middleware/
+│   ├── notification/
 │   ├── session/
 │   ├── ui/
 │   ├── upload/
@@ -35,7 +37,8 @@ denova/
 │   └── modules/
 ├── docs/
 ├── examples/
-│   └── basic/
+│   ├── basic/
+│   └── rest-api/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   ├── PULL_REQUEST_TEMPLATE.md

@@ -3,6 +3,18 @@
 Semua perubahan penting pada proyek **DENOVA** dicatat di dokumen ini.
 Proyek mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-26 (Experimental)
+
+### Added
+- **Modul `middleware`:** `SecurityHeadersMiddleware()`, `RequestLoggerMiddleware()`, `CsrfMiddleware()`, dan `RequireJsonMiddleware()`.
+- **Modul `notification`:** `NotificationConfigure()`, `Notify()`, `GetNotifications()`, `MarkNotificationRead()`, `NotificationCount()`, dan `ClearNotifications()` (`in_app`, `log`, `email`).
+- **Contoh REST API (`examples/rest-api/`):** Tasks JSON API murni dengan paginasi, caching + invalidasi otomatis, validasi server-side, security headers, CORS, dan rate limiting.
+- **Automated Tests:** menambahkan `tests/modules/middleware_notification_test.php`.
+- **README Badges:** menambahkan badge GitHub Actions CI, lisensi MIT, dan versi PHP.
+
+### Changed
+- Menyelaraskan `Application::VERSION` ke `0.2.0`.
+
 ## [0.1.1] - 2026-12-26 (Experimental)
 
 ### Added

@@ -1,0 +1,7 @@
+{
+    "name": "notification",
+    "version": "0.2.0",
+    "description": "Simple multi-channel notification module supporting in-app, log, and email delivery.",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}

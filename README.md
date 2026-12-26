@@ -1,8 +1,12 @@
 # DENOVA
 
+[![DENOVA CI](https://github.com/Denmasmolano21/Denova/actions/workflows/ci.yml/badge.svg)](https://github.com/Denmasmolano21/Denova/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
+[![PHP Version](https://img.shields.io/badge/PHP-%3E%3D8.2-777bb4.svg)](https://www.php.net/)
+
 **Build the Web, Your Way.**
 
-> **Status:** Experimental (`v0.1.0`) — konsep dan API masih dapat berubah sebelum rilis stabil `1.0.0`.
+> **Status:** Experimental (`v0.2.0`) — konsep dan API masih dapat berubah sebelum rilis stabil `1.0.0`.
 
 DENOVA adalah ekosistem pengembangan web open source berbasis PHP yang dirancang agar developer dapat membangun website menggunakan fungsi yang mudah dipanggil, sistem modul yang konsisten, callback lifecycle yang jelas, dan keamanan yang aman secara default.
 
@@ -10,12 +14,12 @@ Inspirasi utamanya adalah kesederhanaan pengalaman menggunakan fungsi siap pakai
 
 ---
 
-## Fitur v0.1.0
+## Fitur v0.2.0
 
 - **Zero runtime dependencies** — cukup `require_once "denova.php"` atau gunakan Composer PSR-4.
 - **DENOVA Core (`core/`):** `Application`, `Config`, `Router`, `Request`, `Response`, `ModuleManager`, `Logger`, `ErrorHandler`, `HttpException`, `View`.
 - **Functional API (`denova.php`):** `OnWebStart()`, `OnWebReady()`, `OnRequest()`, `OnRouteNotFound()`, `OnError()`, `OnWebShutdown()`, `CreateRoute()`, `ShowPage()`, `Redirect()`, `JsonResponse()`, `ShowAlert()`, `Escape()`, `CsrfField()`, `VerifyCsrf()`, `DenovaLog()`, `RunWeb()`.
-- **Starter Modules (`modules/`):**
+- **11 Starter Modules (`modules/`):**
   - `ui` — `RenderAlerts()`, `RenderComponent()`, `HtmlAttrs()`
   - `validation` — `Validate()` dengan aturan server-side terstruktur
   - `session` — `SessionStart()`, `SessionSet()`, `SessionGet()`, `SessionFlash()`, `SessionGetFlash()`, dll.
@@ -25,8 +29,12 @@ Inspirasi utamanya adalah kesederhanaan pengalaman menggunakan fungsi siap pakai
   - `cache` — `CacheSet()`, `CacheGet()`, `CacheHas()`, `CacheDelete()`, `CacheRemember()`, `CacheClear()` (file/memory JSON-safe dengan TTL)
   - `api` — `ApiSuccess()`, `ApiError()`, `ApiPaginate()`, `ApiCorsMiddleware()`, `ApiRateLimitMiddleware()`
   - `email` — `EmailConfigure()`, `SendEmail()` (driver `log`/`mail` dengan proteksi CRLF header injection)
+  - `middleware` — `SecurityHeadersMiddleware()`, `RequestLoggerMiddleware()`, `CsrfMiddleware()`, `RequireJsonMiddleware()`
+  - `notification` — `Notify()`, `GetNotifications()`, `MarkNotificationRead()`, `NotificationCount()`, `ClearNotifications()` (`in_app`, `log`, `email`)
 - **CLI (`cli/denova`):** `create`, `serve`, `make:page`, `make:controller`, `make:module`, `make:auth`, `module:list`, `version`, `help`.
-- **Example App (`examples/basic/`):** demo lengkap CRUD Catatan dengan SQLite, validasi, CSRF, flash alerts, dan endpoint JSON.
+- **Example Apps:**
+  - `examples/basic/` — demo lengkap Notes + Auth + Secure Upload dengan SQLite, validasi, CSRF, dan flash alerts.
+  - `examples/rest-api/` — REST API JSON murni untuk Tasks dengan paginasi, caching, validasi, security headers, CORS, dan rate limiting.
 - **Automated Tests (`tests/run.php`):** test runner tanpa dependency eksternal.
 
 ## Quick Start
@@ -36,8 +44,13 @@ Persyaratan: **PHP >= 8.2** (dengan ekstensi `pdo_sqlite` untuk contoh database 
 ### 1. Jalankan contoh aplikasi
 
 ```bash
+# Aplikasi Web (Notes + Auth + Upload)
 cd examples/basic
 php ../../cli/denova serve 127.0.0.1:8080
+
+# REST API murni (Tasks API)
+cd examples/rest-api
+php ../../cli/denova serve 127.0.0.1:8081
 ```
 
 Buka `http://127.0.0.1:8080` di browser.
