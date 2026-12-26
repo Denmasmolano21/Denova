@@ -22,7 +22,10 @@ Inspirasi utamanya adalah kesederhanaan pengalaman menggunakan fungsi siap pakai
   - `database` — `DatabaseConnect()`, `DatabaseGet()`, `DatabaseGetAll()`, `DatabaseInsert()`, `DatabaseUpdate()`, `DatabaseDelete()`, `DatabaseTransaction()` (100% prepared statements via PDO)
   - `authentication` — `AuthEnsureTable()`, `AuthRegister()`, `AuthAttempt()`, `AuthCheck()`, `AuthUser()`, `AuthLogout()`, `AuthRequireMiddleware()` (`password_hash`/`password_verify` + rotasi session)
   - `upload` — `UploadValidate()`, `UploadStore()`, `UploadDelete()` (inspeksi MIME asli via `finfo`, allowlist ekstensi, batas ukuran, nama file acak)
-- **CLI (`cli/denova`):** `create`, `serve`, `make:page`, `make:module`, `module:list`, `version`, `help`.
+  - `cache` — `CacheSet()`, `CacheGet()`, `CacheHas()`, `CacheDelete()`, `CacheRemember()`, `CacheClear()` (file/memory JSON-safe dengan TTL)
+  - `api` — `ApiSuccess()`, `ApiError()`, `ApiPaginate()`, `ApiCorsMiddleware()`, `ApiRateLimitMiddleware()`
+  - `email` — `EmailConfigure()`, `SendEmail()` (driver `log`/`mail` dengan proteksi CRLF header injection)
+- **CLI (`cli/denova`):** `create`, `serve`, `make:page`, `make:controller`, `make:module`, `make:auth`, `module:list`, `version`, `help`.
 - **Example App (`examples/basic/`):** demo lengkap CRUD Catatan dengan SQLite, validasi, CSRF, flash alerts, dan endpoint JSON.
 - **Automated Tests (`tests/run.php`):** test runner tanpa dependency eksternal.
 

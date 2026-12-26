@@ -1,0 +1,7 @@
+{
+    "name": "email",
+    "version": "0.1.0",
+    "description": "Email helper module with safe header-injection checks and log/mail drivers.",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}

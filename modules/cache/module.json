@@ -1,0 +1,7 @@
+{
+    "name": "cache",
+    "version": "0.1.0",
+    "description": "Lightweight JSON-safe file and memory cache module with TTL expiration and CacheRemember().",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}

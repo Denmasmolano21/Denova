@@ -134,6 +134,145 @@ switch ($command) {
         echo "Modul dibuat: {$dir}" . PHP_EOL;
         exit(0);
 
+    case 'make:controller':
+        $rawName = $args[1] ?? '';
+        if ($rawName === '' || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $rawName) !== 1) {
+            fwrite(STDERR, "Usage: denova make:controller <ControllerName> (e.g. UserController)" . PHP_EOL);
+            exit(1);
+        }
+        $className = str_ends_with($rawName, 'Controller') ? $rawName : $rawName . 'Controller';
+        $dir = (getcwd() ?: '.') . '/controllers';
+        $file = $dir . '/' . $className . '.php';
+        if (is_file($file)) {
+            fwrite(STDERR, "Error: controller '{$file}' already exists." . PHP_EOL);
+            exit(1);
+        }
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $controllerCode = <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        use Denova\Core\Request;
+
+        class {$className}
+        {
+            public function index(Request \$request): void
+            {
+                JsonResponse(['controller' => '{$className}', 'action' => 'index']);
+            }
+
+            public function show(Request \$request): void
+            {
+                JsonResponse([
+                    'controller' => '{$className}',
+                    'action' => 'show',
+                    'id' => \$request->param('id'),
+                ]);
+            }
+
+            public function store(Request \$request): void
+            {
+                JsonResponse([
+                    'controller' => '{$className}',
+                    'action' => 'store',
+                    'input' => \$request->all(),
+                ], 201);
+            }
+
+            public function destroy(Request \$request): void
+            {
+                JsonResponse([
+                    'controller' => '{$className}',
+                    'action' => 'destroy',
+                    'id' => \$request->param('id'),
+                ]);
+            }
+        }
+
+        PHP;
+        file_put_contents($file, $controllerCode);
+        echo "Controller dibuat: {$file}" . PHP_EOL;
+        exit(0);
+
+    case 'make:auth':
+        $cwd = getcwd() ?: '.';
+        $pagesDir = $cwd . '/pages';
+        if (!is_dir($pagesDir)) {
+            mkdir($pagesDir, 0755, true);
+        }
+        $templates = [
+            'login.php' => <<<'PHP'
+            <section class="card" style="max-width: 480px; margin: 1.5rem auto;">
+                <h1>Masuk</h1>
+                <form method="post" action="/login">
+                    <?= CsrfField() ?>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" value="<?= Escape($old['email'] ?? '') ?>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button class="btn" type="submit">Masuk</button>
+                    <a class="btn btn-outline" href="/register">Daftar</a>
+                </form>
+            </section>
+
+            PHP,
+            'register.php' => <<<'PHP'
+            <section class="card" style="max-width: 480px; margin: 1.5rem auto;">
+                <h1>Daftar Akun</h1>
+                <form method="post" action="/register">
+                    <?= CsrfField() ?>
+                    <div class="form-group">
+                        <label for="name">Nama</label>
+                        <input type="text" id="name" name="name" value="<?= Escape($old['name'] ?? '') ?>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" value="<?= Escape($old['email'] ?? '') ?>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" minlength="8" required>
+                    </div>
+                    <button class="btn" type="submit">Buat Akun</button>
+                    <a class="btn btn-outline" href="/login">Masuk</a>
+                </form>
+            </section>
+
+            PHP,
+            'account.php' => <<<'PHP'
+            <section class="card">
+                <h1>Halo, <?= Escape($user['name'] ?? $user['email'] ?? 'Pengguna') ?></h1>
+                <p>Email: <?= Escape($user['email'] ?? '') ?></p>
+                <form method="post" action="/logout">
+                    <?= CsrfField() ?>
+                    <button class="btn btn-outline" type="submit">Keluar</button>
+                </form>
+            </section>
+
+            PHP,
+        ];
+
+        $created = 0;
+        foreach ($templates as $filename => $content) {
+            $path = $pagesDir . '/' . $filename;
+            if (is_file($path)) {
+                echo "Dilewati (sudah ada): {$path}" . PHP_EOL;
+                continue;
+            }
+            file_put_contents($path, $content);
+            echo "Template auth dibuat: {$path}" . PHP_EOL;
+            $created++;
+        }
+        echo "Selesai ({$created} template dibuat). Aktifkan modul: UseModule('database'); UseModule('session'); UseModule('authentication');" . PHP_EOL;
+        exit(0);
+
     case 'serve':
         $address = $args[1] ?? '127.0.0.1:8080';
         $cwd = getcwd() ?: $frameworkRoot;
@@ -179,7 +318,9 @@ function printHelp(): void
       create <name>          Membuat proyek DENOVA baru
       serve [host:port]      Menjalankan development server bawaan PHP (default 127.0.0.1:8080)
       make:page <name>       Membuat template halaman baru di folder pages/
+      make:controller <name> Membuat controller baru di folder controllers/
       make:module <name>     Membuat kerangka modul baru di folder modules/
+      make:auth              Membuat template halaman login, register, dan account
       module:list            Menampilkan daftar modul yang tersedia
       version                Menampilkan versi DENOVA
       help                   Menampilkan bantuan ini

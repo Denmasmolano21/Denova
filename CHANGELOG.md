@@ -3,6 +3,15 @@
 Semua perubahan penting pada proyek **DENOVA** dicatat di dokumen ini.
 Proyek mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-26 (Experimental)
+
+### Added
+- **Modul `cache`:** JSON-safe file & memory cache dengan TTL expiration, SHA-256 hashed filenames, dan `CacheRemember()`.
+- **Modul `api`:** `ApiSuccess()`, `ApiError()`, `ApiPaginate()`, `ApiCorsMiddleware()`, dan `ApiRateLimitMiddleware()`.
+- **Modul `email`:** `EmailConfigure()` dan `SendEmail()` dengan driver `log` (default) & `mail`, serta blokir *CRLF header injection*.
+- **CLI Generators:** menambahkan `make:controller <Name>` dan `make:auth` di `cli/denova`.
+- **Automated Tests:** menambahkan `tests/modules/ecosystem_test.php`.
+
 ## [0.1.0] - 2026-12-26 (Experimental)
 
 ### Added

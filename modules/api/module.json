@@ -1,0 +1,7 @@
+{
+    "name": "api",
+    "version": "0.1.0",
+    "description": "Consistent JSON API response helpers, pagination envelope, CORS, and rate-limiting middleware.",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}

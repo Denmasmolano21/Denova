@@ -47,6 +47,25 @@ Membutuhkan modul `database` dan `session`.
 - `UploadStore(array $file, array $options = []): array` — memvalidasi lalu menyimpan file dengan nama acak kriptografis (`bin2hex(random_bytes(16)).ext`).
 - `UploadDelete(string $filename, ?string $directory = null): bool` — menghapus file berdasarkan *basename* saja (memblokir path traversal).
 
+### 7. `cache` (`UseModule('cache')`)
+- Menggunakan JSON encoding (tanpa `serialize()`/`unserialize()`) dan nama file ter-hash SHA-256.
+- `CacheConfigure(array $config): array` — pilih driver `'file'` atau `'memory'`, `directory`, `default_ttl`, dan `prefix`.
+- `CacheSet(string $key, mixed $value, ?int $ttl = null): bool`
+- `CacheGet(string $key, mixed $default = null): mixed`
+- `CacheHas(string $key): bool`, `CacheDelete(string $key): bool`, `CacheClear(): int`
+- `CacheRemember(string $key, ?int $ttl, callable $callback): mixed`
+
+### 8. `api` (`UseModule('api')`)
+- `ApiSuccess(mixed $data = null, string $message = 'OK', int $status = 200, array $meta = []): Response`
+- `ApiError(string $message, int $status = 400, array $errors = []): Response`
+- `ApiPaginate(array $items, int $total, int $page = 1, int $perPage = 15, string $message = 'OK'): Response`
+- `ApiCorsMiddleware(array $allowedOrigins = ['*'], ...): callable`
+- `ApiRateLimitMiddleware(int $maxRequests = 60, int $windowSeconds = 60): callable` (mengembalikan `429 Too Many Requests` beserta header `Retry-After` dan `X-RateLimit-*`).
+
+### 9. `email` (`UseModule('email')`)
+- `EmailConfigure(array $config): array` — driver `'log'` (default aman untuk development) atau `'mail'`, `from_address`, `from_name`, `log_file`.
+- `SendEmail(string $to, string $subject, string $body, array $headers = [], bool $isHtml = false): array` — memvalidasi format email dan memblokir *CRLF header injection*.
+
 ## Membuat Modul Sendiri
 
 Gunakan CLI:
