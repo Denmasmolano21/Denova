@@ -1,0 +1,7 @@
+{
+    "name": "validation",
+    "version": "0.1.0",
+    "description": "Server-side input validation module with consistent structured results.",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}

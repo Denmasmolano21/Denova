@@ -1,0 +1,7 @@
+{
+    "name": "ui",
+    "version": "0.1.0",
+    "description": "UI helper module for rendering XSS-safe alerts and reusable HTML components.",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}

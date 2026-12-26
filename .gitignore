@@ -1,0 +1,9 @@
+/vendor/
+*.sqlite
+*.sqlite-journal
+*.log
+examples/basic/storage/*
+!examples/basic/storage/.gitkeep
+.env
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+{
+    "name": "authentication",
+    "version": "0.1.0",
+    "description": "Session-based authentication module using password_hash/password_verify and PDO database storage.",
+    "author": "DENOVA Core Team",
+    "license": "MIT",
+    "requires": [
+        "database",
+        "session"
+    ]
+}

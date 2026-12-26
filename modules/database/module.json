@@ -1,0 +1,7 @@
+{
+    "name": "database",
+    "version": "0.1.0",
+    "description": "PDO database module using parameterized queries by default (SQLite and MySQL).",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}

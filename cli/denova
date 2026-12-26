@@ -1,0 +1,271 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * DENOVA CLI Tool (v0.1.0 experimental)
+ * Usage:
+ *   php cli/denova create <name>
+ *   php cli/denova serve [host:port]
+ *   php cli/denova make:page <name>
+ *   php cli/denova make:module <name>
+ *   php cli/denova module:list
+ *   php cli/denova version
+ *   php cli/denova help
+ */
+
+$frameworkRoot = dirname(__DIR__);
+require_once $frameworkRoot . '/denova.php';
+
+$args = array_slice($argv, 1);
+$command = $args[0] ?? 'help';
+
+switch ($command) {
+    case 'help':
+    case '--help':
+    case '-h':
+        printHelp();
+        exit(0);
+
+    case 'version':
+    case '--version':
+    case '-v':
+        echo 'DENOVA CLI v' . \Denova\Core\Application::VERSION . PHP_EOL;
+        exit(0);
+
+    case 'module:list':
+        $modules = DenovaApp()->modules->discover();
+        if ($modules === []) {
+            echo "Tidak ada modul ditemukan." . PHP_EOL;
+            exit(0);
+        }
+        echo "Modul DENOVA yang tersedia:" . PHP_EOL;
+        echo str_repeat('-', 64) . PHP_EOL;
+        foreach ($modules as $module) {
+            $meta = $module['metadata'];
+            $ver = (string) ($meta['version'] ?? '0.1.0');
+            $desc = (string) ($meta['description'] ?? '');
+            echo sprintf("  %-14s v%-8s %s" . PHP_EOL, $module['name'], $ver, $desc);
+        }
+        exit(0);
+
+    case 'create':
+        $name = $args[1] ?? '';
+        if ($name === '' || preg_match('/^[a-zA-Z0-9_-]+$/', $name) !== 1) {
+            fwrite(STDERR, "Usage: denova create <project-name> (letters, numbers, -, _ only)" . PHP_EOL);
+            exit(1);
+        }
+        $target = (getcwd() ?: '.') . DIRECTORY_SEPARATOR . $name;
+        if (file_exists($target)) {
+            fwrite(STDERR, "Error: directory '{$target}' already exists." . PHP_EOL);
+            exit(1);
+        }
+        scaffoldProject($target, $name, $frameworkRoot);
+        echo "Proyek DENOVA '{$name}' berhasil dibuat di {$target}" . PHP_EOL;
+        echo "Jalankan: php {$frameworkRoot}/cli/denova serve (dari dalam folder {$name})" . PHP_EOL;
+        exit(0);
+
+    case 'make:page':
+        $name = $args[1] ?? '';
+        if ($name === '' || preg_match('/^[a-zA-Z0-9_\/-]+$/', $name) !== 1 || str_contains($name, '..')) {
+            fwrite(STDERR, "Usage: denova make:page <page-name>" . PHP_EOL);
+            exit(1);
+        }
+        $pagesDir = (getcwd() ?: '.') . '/pages';
+        $file = $pagesDir . '/' . (str_ends_with($name, '.php') ? $name : $name . '.php');
+        if (is_file($file)) {
+            fwrite(STDERR, "Error: page '{$file}' already exists." . PHP_EOL);
+            exit(1);
+        }
+        if (!is_dir(dirname($file))) {
+            mkdir(dirname($file), 0755, true);
+        }
+        $title = ucwords(str_replace(['-', '_', '/'], ' ', basename($name, '.php')));
+        $template = <<<PHP
+        <section class="card">
+            <h1><?= Escape(\$title ?? '{$title}') ?></h1>
+            <p>Halaman baru DENOVA: <code>{$name}</code>.</p>
+        </section>
+
+        PHP;
+        file_put_contents($file, $template);
+        echo "Page dibuat: {$file}" . PHP_EOL;
+        exit(0);
+
+    case 'make:module':
+        $name = strtolower($args[1] ?? '');
+        if ($name === '' || preg_match('/^[a-z0-9_-]+$/', $name) !== 1) {
+            fwrite(STDERR, "Usage: denova make:module <module-name> (lowercase letters, numbers, -, _ only)" . PHP_EOL);
+            exit(1);
+        }
+        $dir = (getcwd() ?: '.') . '/modules/' . $name;
+        if (file_exists($dir)) {
+            fwrite(STDERR, "Error: module directory '{$dir}' already exists." . PHP_EOL);
+            exit(1);
+        }
+        mkdir($dir, 0755, true);
+        $prefix = str_replace(' ', '', ucwords(str_replace(['-', '_'], ' ', $name)));
+        $manifest = json_encode([
+            'name' => $name,
+            'version' => '0.1.0',
+            'description' => "Custom DENOVA module: {$name}.",
+            'license' => 'MIT',
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        $code = <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        /**
+         * DENOVA Module: {$name}
+         */
+
+        if (!function_exists('{$prefix}Hello')) {
+            function {$prefix}Hello(string \$target = 'World'): string
+            {
+                return "Hello from {$name} module, {\$target}!";
+            }
+        }
+
+        PHP;
+        file_put_contents($dir . '/module.json', $manifest);
+        file_put_contents($dir . '/module.php', $code);
+        echo "Modul dibuat: {$dir}" . PHP_EOL;
+        exit(0);
+
+    case 'serve':
+        $address = $args[1] ?? '127.0.0.1:8080';
+        $cwd = getcwd() ?: $frameworkRoot;
+        $entry = is_file($cwd . '/index.php')
+            ? $cwd . '/index.php'
+            : (is_file($cwd . '/public/index.php') ? $cwd . '/public/index.php' : null);
+
+        if ($entry === null) {
+            fwrite(STDERR, "Error: no index.php or public/index.php found in '{$cwd}'." . PHP_EOL);
+            fwrite(STDERR, "Hint: run from your project directory (e.g. examples/basic)." . PHP_EOL);
+            exit(1);
+        }
+
+        $docRoot = dirname($entry);
+        echo "DENOVA development server running at http://{$address}" . PHP_EOL;
+        echo "Entry point: {$entry}" . PHP_EOL;
+        echo "Press Ctrl+C to stop." . PHP_EOL;
+        $cmd = sprintf(
+            '%s -S %s -t %s %s',
+            escapeshellarg(PHP_BINARY),
+            escapeshellarg($address),
+            escapeshellarg($docRoot),
+            escapeshellarg($entry)
+        );
+        passthru($cmd, $exitCode);
+        exit($exitCode);
+
+    default:
+        fwrite(STDERR, "Unknown command: '{$command}'." . PHP_EOL);
+        printHelp();
+        exit(1);
+}
+
+function printHelp(): void
+{
+    echo <<<TEXT
+    DENOVA CLI — Build the Web, Your Way.
+
+    Usage:
+      php cli/denova <command> [arguments]
+
+    Commands:
+      create <name>          Membuat proyek DENOVA baru
+      serve [host:port]      Menjalankan development server bawaan PHP (default 127.0.0.1:8080)
+      make:page <name>       Membuat template halaman baru di folder pages/
+      make:module <name>     Membuat kerangka modul baru di folder modules/
+      module:list            Menampilkan daftar modul yang tersedia
+      version                Menampilkan versi DENOVA
+      help                   Menampilkan bantuan ini
+
+    TEXT;
+}
+
+function scaffoldProject(string $target, string $name, string $frameworkRoot): void
+{
+    mkdir($target . '/pages', 0755, true);
+    mkdir($target . '/components', 0755, true);
+    mkdir($target . '/modules', 0755, true);
+    mkdir($target . '/storage', 0755, true);
+
+    $relOrAbs = addslashes($frameworkRoot . '/denova.php');
+
+    $indexPhp = <<<PHP
+    <?php
+
+    declare(strict_types=1);
+
+    require_once '{$relOrAbs}';
+
+    DenovaConfig([
+        'app' => [
+            'name' => '{$name}',
+            'env' => 'development',
+            'debug' => true,
+            'base_path' => __DIR__,
+            'pages_path' => __DIR__ . '/pages',
+            'layout' => 'layout',
+            'log_file' => __DIR__ . '/storage/app.log',
+        ],
+    ]);
+
+    UseModule('ui');
+    UseModule('session');
+    SessionStart();
+
+    OnWebStart(function (): void {
+        DenovaLog('DENOVA website started');
+    });
+
+    CreateRoute('GET', '/', function (): void {
+        ShowPage('home', ['title' => 'Beranda — {$name}']);
+    });
+
+    RunWeb();
+
+    PHP;
+
+    $layoutPhp = <<<'PHP'
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title><?= Escape($title ?? DenovaConfig('app.name')) ?></title>
+        <style>
+            body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+            main { max-width: 760px; margin: 3rem auto; padding: 0 1.25rem; }
+            .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 2rem; }
+            .denova-alert { padding: .75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+            .denova-alert-success { background: #064e3b; color: #a7f3d0; }
+            .denova-alert-error { background: #7f1d1d; color: #fecaca; }
+            .denova-alert-info { background: #0c4a6e; color: #bae6fd; }
+        </style>
+    </head>
+    <body>
+        <main>
+            <?= function_exists('RenderAlerts') ? RenderAlerts() : '' ?>
+            <?= $content ?? '' ?>
+        </main>
+    </body>
+    </html>
+    PHP;
+
+    $homePhp = <<<PHP
+    <section class="card">
+        <h1>Selamat datang di {$name}</h1>
+        <p>Proyek ini berjalan di atas <strong>DENOVA</strong> — <em>Build the Web, Your Way.</em></p>
+        <p>Edit <code>index.php</code> dan <code>pages/home.php</code> untuk mulai membangun website Anda.</p>
+    </section>
+    PHP;
+
+    file_put_contents($target . '/index.php', $indexPhp);
+    file_put_contents($target . '/pages/layout.php', $layoutPhp);
+    file_put_contents($target . '/pages/home.php', $homePhp);
+}

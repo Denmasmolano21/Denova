@@ -1,0 +1,90 @@
+# DENOVA
+
+**Build the Web, Your Way.**
+
+> **Status:** Experimental (`v0.1.0`) — konsep dan API masih dapat berubah sebelum rilis stabil `1.0.0`.
+
+DENOVA adalah ekosistem pengembangan web open source berbasis PHP yang dirancang agar developer dapat membangun website menggunakan fungsi yang mudah dipanggil, sistem modul yang konsisten, callback lifecycle yang jelas, dan keamanan yang aman secara default.
+
+Inspirasi utamanya adalah kesederhanaan pengalaman menggunakan fungsi siap pakai di ekosistem Pawn/SA-MP — tanpa membuat bahasa pemrograman, compiler, atau virtual machine baru.
+
+---
+
+## Fitur v0.1.0
+
+- **Zero runtime dependencies** — cukup `require_once "denova.php"` atau gunakan Composer PSR-4.
+- **DENOVA Core (`core/`):** `Application`, `Config`, `Router`, `Request`, `Response`, `ModuleManager`, `Logger`, `ErrorHandler`, `HttpException`, `View`.
+- **Functional API (`denova.php`):** `OnWebStart()`, `OnWebReady()`, `OnRequest()`, `OnRouteNotFound()`, `OnError()`, `OnWebShutdown()`, `CreateRoute()`, `ShowPage()`, `Redirect()`, `JsonResponse()`, `ShowAlert()`, `Escape()`, `CsrfField()`, `VerifyCsrf()`, `DenovaLog()`, `RunWeb()`.
+- **Starter Modules (`modules/`):**
+  - `ui` — `RenderAlerts()`, `RenderComponent()`, `HtmlAttrs()`
+  - `validation` — `Validate()` dengan aturan server-side terstruktur
+  - `session` — `SessionStart()`, `SessionSet()`, `SessionGet()`, `SessionFlash()`, `SessionGetFlash()`, dll.
+  - `database` — `DatabaseConnect()`, `DatabaseGet()`, `DatabaseGetAll()`, `DatabaseInsert()`, `DatabaseUpdate()`, `DatabaseDelete()`, `DatabaseTransaction()` (100% prepared statements via PDO)
+  - `authentication` — `AuthEnsureTable()`, `AuthRegister()`, `AuthAttempt()`, `AuthCheck()`, `AuthUser()`, `AuthLogout()`, `AuthRequireMiddleware()` (`password_hash`/`password_verify` + rotasi session)
+  - `upload` — `UploadValidate()`, `UploadStore()`, `UploadDelete()` (inspeksi MIME asli via `finfo`, allowlist ekstensi, batas ukuran, nama file acak)
+- **CLI (`cli/denova`):** `create`, `serve`, `make:page`, `make:module`, `module:list`, `version`, `help`.
+- **Example App (`examples/basic/`):** demo lengkap CRUD Catatan dengan SQLite, validasi, CSRF, flash alerts, dan endpoint JSON.
+- **Automated Tests (`tests/run.php`):** test runner tanpa dependency eksternal.
+
+## Quick Start
+
+Persyaratan: **PHP >= 8.2** (dengan ekstensi `pdo_sqlite` untuk contoh database SQLite).
+
+### 1. Jalankan contoh aplikasi
+
+```bash
+cd examples/basic
+php ../../cli/denova serve 127.0.0.1:8080
+```
+
+Buka `http://127.0.0.1:8080` di browser.
+
+### 2. Contoh kode minimal
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/denova.php';
+
+OnWebStart(function (): void {
+    DenovaLog('DENOVA website started');
+});
+
+CreateRoute('GET', '/', function (): void {
+    ShowPage('home', ['title' => 'Beranda']);
+});
+
+CreateRoute('GET', '/hello/{name}', function ($request): void {
+    JsonResponse([
+        'message' => 'Halo, ' . ($request->param('name') ?? 'Developer'),
+    ]);
+});
+
+RunWeb();
+```
+
+### 3. Jalankan automated tests
+
+```bash
+php tests/run.php
+```
+
+## Dokumentasi
+
+- [Memulai & Proyek Pertama](docs/getting-started.md)
+- [Referensi API Lengkap](docs/api-reference.md)
+- [Lifecycle & Callbacks](docs/callbacks.md)
+- [Modul Bawaan & Membuat Modul](docs/modules.md)
+- [Struktur Folder](docs/folder-structure.md)
+- [Keamanan & Deployment](docs/security.md)
+- [Catatan Keputusan Arsitektur (Tahap 0)](docs/architecture-decisions.md)
+
+## Open Source
+
+- [Lisensi MIT](LICENSE)
+- [Panduan Kontribusi](CONTRIBUTING.md)
+- [Kode Etik Komunitas](CODE_OF_CONDUCT.md)
+- [Kebijakan Keamanan](SECURITY.md)
+- [Changelog](CHANGELOG.md)

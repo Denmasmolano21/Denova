@@ -1,0 +1,15 @@
+# Changelog
+
+Semua perubahan penting pada proyek **DENOVA** dicatat di dokumen ini.
+Proyek mengikuti [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-26 (Experimental)
+
+### Added
+- **DENOVA Core (`core/`):** `Application`, `Config`, `Router`, `Request`, `Response`, `ModuleManager`, `Logger`, `ErrorHandler`, `HttpException`, dan `View`.
+- **Public API (`denova.php`):** `DenovaApp`, `DenovaReset`, `DenovaConfig`, `UseModule`, `HasModule`, `GetModules`, `OnWebStart`, `OnWebReady`, `OnRequest`, `OnRouteNotFound`, `OnError`, `OnWebShutdown`, `CreateRoute`, `UseMiddleware`, `ShowPage`, `Redirect`, `JsonResponse`, `SendResponse`, `Abort`, `Escape`, `ShowAlert`, `GetAlerts`, `HasAlerts`, `CsrfToken`, `CsrfField`, `VerifyCsrf`, `DenovaLog`, dan `RunWeb`.
+- **Starter Modules (`modules/`):** `ui`, `validation`, `session`, `database` (PDO SQLite/MySQL dengan prepared statements), `authentication` (register/login/logout + `password_hash`/`password_verify` + middleware), dan `upload` (validasi MIME asli via `finfo`, allowlist ekstensi, nama file acak).
+- **CLI (`cli/denova`):** `create`, `serve`, `make:page`, `make:module`, `module:list`, `version`, dan `help`.
+- **Example App (`examples/basic/`):** demo CRUD Catatan dengan SQLite, validasi server-side, proteksi CSRF, flash alerts, komponen UI, dan endpoint `/api/status`.
+- **Automated Test Suite (`tests/run.php`):** unit dan integration tests tanpa dependency eksternal.
+- **Dokumentasi & Open Source:** `README.md`, `LICENSE` (MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `docs/*`, dan `.github/*`.

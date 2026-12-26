@@ -1,0 +1,7 @@
+{
+    "name": "session",
+    "version": "0.1.0",
+    "description": "Secure session and flash-message helper module with safe cookie defaults.",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}

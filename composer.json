@@ -1,0 +1,33 @@
+{
+    "name": "denova/framework",
+    "description": "Build the Web, Your Way. A lightweight, modular PHP web development ecosystem inspired by simple function-based APIs.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "denova",
+        "php",
+        "framework",
+        "modular",
+        "web"
+    ],
+    "require": {
+        "php": ">=8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Denova\\Core\\": "core/"
+        },
+        "files": [
+            "denova.php"
+        ]
+    },
+    "bin": [
+        "cli/denova"
+    ],
+    "scripts": {
+        "test": "php tests/run.php",
+        "serve": "php cli/denova serve 127.0.0.1:8080"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

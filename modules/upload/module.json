@@ -1,0 +1,7 @@
+{
+    "name": "upload",
+    "version": "0.1.0",
+    "description": "Secure file upload module with real MIME inspection, extension allowlist, size limits, and random filenames.",
+    "author": "DENOVA Core Team",
+    "license": "MIT"
+}
