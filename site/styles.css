@@ -10,6 +10,7 @@
     --accent-hover: #115e59;
     --accent-soft: #f0fdfa;
     --accent-border: #99f6e4;
+    --logo-chevron: #2dd4bf;
     --code-bg: #0f172a;
     --code-header: #1e293b;
     --code-text: #e2e8f0;
@@ -34,6 +35,7 @@
     --accent-hover: #5eead4;
     --accent-soft: #132a2e;
     --accent-border: #115e59;
+    --logo-chevron: #99f6e4;
     --code-bg: #090e1a;
     --code-header: #111827;
     --code-text: #e2e8f0;
@@ -856,4 +858,115 @@ th {
     width: 15px;
     height: 15px;
     accent-color: var(--accent);
+}
+
+.brand-logo {
+    display: block;
+    flex-shrink: 0;
+}
+
+.hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.hero-brand h1 {
+    margin: 0;
+}
+
+.hero-logo {
+    display: block;
+    flex-shrink: 0;
+}
+
+/* Installation guide */
+.install-step {
+    margin-top: 1.5rem;
+}
+
+.step-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.45rem;
+}
+
+.step-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.install-step > p,
+.install-panel > p {
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+}
+
+.install-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0 1rem;
+}
+
+.install-tab {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 0.42rem 0.9rem;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.install-tab:hover {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.install-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .install-tab.active {
+    color: #0b1120;
+}
+
+@media (max-width: 600px) {
+    .hero-brand {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+    }
+
+    .hero-logo {
+        width: 52px;
+        height: 52px;
+    }
 }

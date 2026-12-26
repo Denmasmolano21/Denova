@@ -359,3 +359,15 @@ document.querySelectorAll('input[name="ext-req"]').forEach((el) => {
     el.addEventListener('change', updateExtensionManifest);
 });
 updateExtensionManifest();
+
+// Installation method tabs
+document.querySelectorAll('.install-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+        const target = tab.dataset.install;
+        document.querySelectorAll('.install-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.install-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.dataset.panel !== target);
+        });
+    });
+});
