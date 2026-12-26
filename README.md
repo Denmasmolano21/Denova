@@ -1,11 +1,13 @@
-# DENOVA
+<p align="center">
+  <img src="assets/denova-logo-wordmark.svg" alt="DENOVA — Build the Web, Your Way." width="340">
+</p>
 
-[![DENOVA CI](https://github.com/Denmasmolano21/Denova/actions/workflows/ci.yml/badge.svg)](https://github.com/Denmasmolano21/Denova/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/Docs-GitHub%20Pages-0f766e.svg)](https://denmasmolano21.github.io/Denova/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
-[![PHP Version](https://img.shields.io/badge/PHP-%3E%3D8.2-777bb4.svg)](https://www.php.net/)
-
-**Build the Web, Your Way.**
+<p align="center">
+  <a href="https://github.com/Denmasmolano21/Denova/actions/workflows/ci.yml"><img src="https://github.com/Denmasmolano21/Denova/actions/workflows/ci.yml/badge.svg" alt="DENOVA CI"></a>
+  <a href="https://denmasmolano21.github.io/Denova/"><img src="https://img.shields.io/badge/Docs-GitHub%20Pages-0f766e.svg" alt="Docs"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8.svg" alt="License: MIT"></a>
+  <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-%3E%3D8.2-777bb4.svg" alt="PHP Version"></a>
+</p>
 
 > **Status:** Experimental (`v0.3.1`) — konsep dan API masih dapat berubah sebelum rilis stabil `1.0.0`.
 
