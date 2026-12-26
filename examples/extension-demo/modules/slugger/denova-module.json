@@ -1,0 +1,11 @@
+{
+    "name": "slugger",
+    "version": "1.0.0",
+    "description": "Contoh ekstensi komunitas DENOVA dengan custom entry point dan helper SluggerMake().",
+    "author": "Komunitas DENOVA",
+    "license": "MIT",
+    "denova": ">=0.3.0",
+    "entry": "src/bootstrap.php",
+    "requires": [],
+    "tags": ["community", "example", "string"]
+}

@@ -46,18 +46,15 @@ OnWebStart(function (): void {
         'database' => __DIR__ . '/storage/tasks.sqlite',
     ]);
 
-    DatabaseExecute(
-        'CREATE TABLE IF NOT EXISTS tasks (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT "todo",
-            created_at TEXT NOT NULL
-        )'
-    );
+    DatabaseSchemaCreate('tasks', [
+        'id' => 'id',
+        'title' => 'string:140',
+        'status' => 'string:20|default:todo',
+        'created_at' => 'datetime',
+    ]);
 
-    $count = DatabaseGet('SELECT COUNT(*) AS total FROM tasks');
-    if ((int) ($count['total'] ?? 0) === 0) {
-        DatabaseInsert('tasks', [
+    if (DatabaseQuery('tasks')->count() === 0) {
+        DatabaseQuery('tasks')->insert([
             'title' => 'Pelajari dokumentasi DENOVA',
             'status' => 'todo',
             'created_at' => gmdate('Y-m-d\TH:i:s\Z'),
@@ -75,7 +72,7 @@ CreateRoute('GET', '/', function (): void {
         'framework' => 'DENOVA',
         'version' => \Denova\Core\Application::VERSION,
         'endpoints' => [
-            'GET /tasks?page=1&per_page=10',
+            'GET /tasks?page=1&per_page=10&status=todo',
             'GET /tasks/{id}',
             'POST /tasks',
             'PATCH /tasks/{id}',
@@ -87,19 +84,22 @@ CreateRoute('GET', '/', function (): void {
 CreateRoute('GET', '/tasks', function ($request): void {
     $page = max(1, (int) $request->input('page', 1));
     $perPage = min(50, max(1, (int) $request->input('per_page', 10)));
-    $offset = ($page - 1) * $perPage;
-    $cacheKey = "tasks_page_{$page}_{$perPage}";
+    $status = trim((string) $request->input('status', ''));
+    $cacheKey = "tasks_page_{$page}_{$perPage}_{$status}";
 
-    $result = CacheRemember($cacheKey, 60, static function () use ($perPage, $offset): array {
-        $totalRow = DatabaseGet('SELECT COUNT(*) AS total FROM tasks');
-        $items = DatabaseGetAll(
-            'SELECT id, title, status, created_at FROM tasks ORDER BY id DESC LIMIT :limit OFFSET :offset',
-            [':limit' => $perPage, ':offset' => $offset]
-        );
-        return ['total' => (int) ($totalRow['total'] ?? 0), 'items' => $items];
+    $result = CacheRemember($cacheKey, 60, static function () use ($page, $perPage, $status): array {
+        $query = DatabaseQuery('tasks')
+            ->select('id', 'title', 'status', 'created_at')
+            ->orderBy('id', 'DESC');
+
+        if (in_array($status, ['todo', 'doing', 'done'], true)) {
+            $query->where('status', $status);
+        }
+
+        return $query->paginate($page, $perPage);
     });
 
-    ApiPaginate($result['items'], $result['total'], $page, $perPage);
+    ApiPaginate($result['items'], $result['total'], $result['page'], $result['per_page']);
 });
 
 CreateRoute('GET', '/tasks/{id}', function ($request): void {
@@ -109,7 +109,10 @@ CreateRoute('GET', '/tasks/{id}', function ($request): void {
         return;
     }
 
-    $task = DatabaseGet('SELECT id, title, status, created_at FROM tasks WHERE id = :id LIMIT 1', [':id' => $id]);
+    $task = DatabaseQuery('tasks')
+        ->select('id', 'title', 'status', 'created_at')
+        ->where('id', $id)
+        ->first();
     if ($task === null) {
         ApiError('Task not found.', 404);
         return;
@@ -131,7 +134,7 @@ CreateRoute('POST', '/tasks', function ($request): void {
 
     $status = (string) ($check['data']['status'] ?? 'todo');
     $createdAt = gmdate('Y-m-d\TH:i:s\Z');
-    $id = DatabaseInsert('tasks', [
+    $id = DatabaseQuery('tasks')->insert([
         'title' => $check['data']['title'],
         'status' => $status,
         'created_at' => $createdAt,
@@ -148,7 +151,7 @@ CreateRoute('POST', '/tasks', function ($request): void {
 
 CreateRoute('PATCH', '/tasks/{id}', function ($request): void {
     $id = (int) ($request->param('id') ?? 0);
-    $existing = DatabaseGet('SELECT id FROM tasks WHERE id = :id LIMIT 1', [':id' => $id]);
+    $existing = DatabaseQuery('tasks')->select('id')->where('id', $id)->first();
     if ($existing === null) {
         ApiError('Task not found.', 404);
         return;
@@ -169,16 +172,19 @@ CreateRoute('PATCH', '/tasks/{id}', function ($request): void {
         return;
     }
 
-    DatabaseUpdate('tasks', $check['data'], ['id' => $id]);
+    DatabaseQuery('tasks')->where('id', $id)->update($check['data']);
     CacheClear();
 
-    $updated = DatabaseGet('SELECT id, title, status, created_at FROM tasks WHERE id = :id LIMIT 1', [':id' => $id]);
+    $updated = DatabaseQuery('tasks')
+        ->select('id', 'title', 'status', 'created_at')
+        ->where('id', $id)
+        ->first();
     ApiSuccess($updated, 'Task updated.');
 }, [RequireJsonMiddleware()]);
 
 CreateRoute('DELETE', '/tasks/{id}', function ($request): void {
     $id = (int) ($request->param('id') ?? 0);
-    $deleted = DatabaseDelete('tasks', ['id' => $id]);
+    $deleted = DatabaseQuery('tasks')->where('id', $id)->delete();
     if ($deleted === 0) {
         ApiError('Task not found.', 404);
         return;

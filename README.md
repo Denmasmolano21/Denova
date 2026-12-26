@@ -1,12 +1,13 @@
 # DENOVA
 
 [![DENOVA CI](https://github.com/Denmasmolano21/Denova/actions/workflows/ci.yml/badge.svg)](https://github.com/Denmasmolano21/Denova/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/Docs-GitHub%20Pages-0f766e.svg)](https://denmasmolano21.github.io/Denova/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
 [![PHP Version](https://img.shields.io/badge/PHP-%3E%3D8.2-777bb4.svg)](https://www.php.net/)
 
 **Build the Web, Your Way.**
 
-> **Status:** Experimental (`v0.3.0`) — konsep dan API masih dapat berubah sebelum rilis stabil `1.0.0`.
+> **Status:** Experimental (`v0.3.1`) — konsep dan API masih dapat berubah sebelum rilis stabil `1.0.0`.
 
 DENOVA adalah ekosistem pengembangan web open source berbasis PHP yang dirancang agar developer dapat membangun website menggunakan fungsi yang mudah dipanggil, sistem modul yang konsisten, callback lifecycle yang jelas, dan keamanan yang aman secara default.
 
@@ -14,7 +15,7 @@ Inspirasi utamanya adalah kesederhanaan pengalaman menggunakan fungsi siap pakai
 
 ---
 
-## Fitur v0.3.0
+## Fitur v0.3.1
 
 - **Zero runtime dependencies** — cukup `require_once "denova.php"` atau gunakan Composer PSR-4.
 - **DENOVA Core (`core/`):** `Application`, `Config`, `Router`, `Request`, `Response`, `ModuleManager` (mendukung `denova-module.json` & `module.json`), `Logger`, `ErrorHandler`, `HttpException`, `View`.
@@ -31,11 +32,12 @@ Inspirasi utamanya adalah kesederhanaan pengalaman menggunakan fungsi siap pakai
   - `email` — `EmailConfigure()`, `SendEmail()` (driver `log`/`mail` dengan proteksi CRLF header injection)
   - `middleware` — `SecurityHeadersMiddleware()`, `RequestLoggerMiddleware()`, `CsrfMiddleware()`, `RequireJsonMiddleware()`
   - `notification` — `Notify()`, `GetNotifications()`, `MarkNotificationRead()`, `NotificationCount()`, `ClearNotifications()` (`in_app`, `log`, `email`)
-- **CLI (`cli/denova`):** `create`, `serve`, `make:page`, `make:controller`, `make:module [--extension]`, `make:auth`, `module:list`, `module:info`, `version`, `help`.
-- **Dokumentasi Interaktif (`site/`):** halaman web pencarian cepat dengan *dark/light mode* dan **Query Builder SQL generator** siap deploy ke GitHub Pages.
+- **CLI (`cli/denova`):** `create`, `serve`, `make:page`, `make:controller`, `make:module [--extension]`, `make:migration`, `make:auth`, `migrate`, `migrate:rollback`, `migrate:status`, `module:list`, `module:info`, `version`, `help`.
+- **Dokumentasi Interaktif:** live di [denmasmolano21.github.io/Denova](https://denmasmolano21.github.io/Denova/) (sumber di `site/`), dilengkapi pencarian cepat, *dark/light mode*, **Query Builder SQL generator**, dan **`denova-module.json` manifest builder**.
 - **Example Apps:**
   - `examples/basic/` — demo lengkap Notes + Auth + Secure Upload dengan SQLite, validasi, CSRF, dan flash alerts.
-  - `examples/rest-api/` — REST API JSON murni untuk Tasks dengan paginasi, caching, validasi, security headers, CORS, dan rate limiting.
+  - `examples/rest-api/` — REST API JSON murni untuk Tasks menggunakan `DatabaseSchemaCreate()`, `DatabaseQuery()->paginate()`, filter status, caching, validasi, security headers, CORS, dan rate limiting.
+  - `examples/extension-demo/` — contoh ekstensi komunitas `slugger` berbasis `denova-module.json` dengan custom entry `src/bootstrap.php`.
 - **Automated Tests (`tests/run.php`):** test runner tanpa dependency eksternal.
 
 ## Quick Start

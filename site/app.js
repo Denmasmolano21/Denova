@@ -302,3 +302,60 @@ qbIds.forEach((id) => {
     document.getElementById(id).addEventListener('change', updateQueryBuilder);
 });
 updateQueryBuilder();
+
+// Interactive denova-module.json manifest builder
+const extNameRe = /^[a-z0-9_-]+$/;
+const extIds = ['ext-name', 'ext-version', 'ext-author', 'ext-denova', 'ext-entry', 'ext-desc'];
+const extJsonOut = document.getElementById('ext-json-out');
+const extPathLabel = document.getElementById('ext-path-label');
+const extError = document.getElementById('ext-error');
+
+function updateExtensionManifest() {
+    const name = document.getElementById('ext-name').value.trim().toLowerCase();
+    const version = document.getElementById('ext-version').value.trim() || '0.1.0';
+    const author = document.getElementById('ext-author').value.trim();
+    const denova = document.getElementById('ext-denova').value.trim();
+    const entry = document.getElementById('ext-entry').value.trim().replaceAll('\\', '/');
+    const desc = document.getElementById('ext-desc').value.trim();
+    const requires = Array.from(document.querySelectorAll('input[name="ext-req"]:checked')).map((el) => el.value);
+
+    const errors = [];
+    if (!extNameRe.test(name)) {
+        errors.push(`Nama ekstensi tidak valid: "${name}" (gunakan huruf kecil, angka, -, _).`);
+    }
+    if (entry !== '' && (entry.startsWith('/') || /^[a-zA-Z]:/.test(entry) || entry.includes('..'))) {
+        errors.push(`Path entry "${entry}" ditolak karena berisiko path traversal.`);
+    }
+
+    extPathLabel.textContent = `modules/${extNameRe.test(name) ? name : 'your-ext'}/denova-module.json`;
+
+    if (errors.length > 0) {
+        extError.textContent = 'Validasi manifest gagal — ' + errors.join(' ');
+        extError.classList.remove('hidden');
+        extJsonOut.textContent = '// Perbaiki field di atas untuk menghasilkan manifest valid.';
+        return;
+    }
+
+    extError.classList.add('hidden');
+    const manifest = {
+        name,
+        version,
+        description: desc || `Community DENOVA extension: ${name}.`,
+    };
+    if (author !== '') manifest.author = author;
+    manifest.license = 'MIT';
+    if (denova !== '') manifest.denova = denova;
+    manifest.entry = entry || 'module.php';
+    manifest.requires = requires;
+    manifest.tags = ['community', 'extension'];
+
+    extJsonOut.textContent = JSON.stringify(manifest, null, 4);
+}
+
+extIds.forEach((id) => {
+    document.getElementById(id).addEventListener('input', updateExtensionManifest);
+});
+document.querySelectorAll('input[name="ext-req"]').forEach((el) => {
+    el.addEventListener('change', updateExtensionManifest);
+});
+updateExtensionManifest();

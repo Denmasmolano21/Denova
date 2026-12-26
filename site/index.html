@@ -19,7 +19,7 @@
             <a href="#overview" class="brand">
                 <span class="brand-mark" aria-hidden="true">D</span>
                 <span class="brand-name">DENOVA</span>
-                <span class="version-tag">v0.3.0</span>
+                <span class="version-tag">v0.3.1</span>
             </a>
         </div>
 
@@ -85,7 +85,7 @@
                 <dl class="facts">
                     <div>
                         <dt>Versi Aktif</dt>
-                        <dd>0.3.0 (Experimental)</dd>
+                        <dd>0.3.1 (Experimental)</dd>
                     </div>
                     <div>
                         <dt>Modul Bawaan</dt>
@@ -331,22 +331,55 @@ DatabaseMigrateRollback($migrations, 1);        // Rollback batch terakhir</code
 php cli/denova module:info payments</code></pre>
                 </div>
 
-                <div class="code-block" data-lang="json">
-                    <div class="code-header">
-                        <span>modules/payments/denova-module.json</span>
-                        <button class="copy-btn" type="button">Salin</button>
+                <div class="sandbox">
+                    <div class="sandbox-controls">
+                        <div class="field">
+                            <label for="ext-name">Nama Ekstensi</label>
+                            <input id="ext-name" type="text" value="payments">
+                        </div>
+                        <div class="field">
+                            <label for="ext-version">Versi</label>
+                            <input id="ext-version" type="text" value="1.0.0">
+                        </div>
+                        <div class="field">
+                            <label for="ext-author">Author</label>
+                            <input id="ext-author" type="text" value="Komunitas DENOVA">
+                        </div>
+                        <div class="field">
+                            <label for="ext-denova">Versi DENOVA</label>
+                            <input id="ext-denova" type="text" value=">=0.3.0">
+                        </div>
+                        <div class="field">
+                            <label for="ext-entry">Custom Entry</label>
+                            <input id="ext-entry" type="text" value="src/bootstrap.php">
+                        </div>
+                        <div class="field">
+                            <label for="ext-desc">Deskripsi</label>
+                            <input id="ext-desc" type="text" value="Integrasi pembayaran untuk ekosistem DENOVA.">
+                        </div>
                     </div>
-<pre><code>{
-    "name": "payments",
-    "version": "1.0.0",
-    "description": "Integrasi pembayaran untuk ekosistem DENOVA.",
-    "author": "Komunitas DENOVA",
-    "license": "MIT",
-    "denova": "&gt;=0.3.0",
-    "entry": "src/bootstrap.php",
-    "requires": ["database", "validation"],
-    "tags": ["community", "payments"]
-}</code></pre>
+
+                    <div class="field" style="margin-bottom: 0.9rem;">
+                        <label>Dependensi (<code>requires</code>)</label>
+                        <div class="check-row">
+                            <label><input type="checkbox" name="ext-req" value="database" checked> database</label>
+                            <label><input type="checkbox" name="ext-req" value="validation" checked> validation</label>
+                            <label><input type="checkbox" name="ext-req" value="session"> session</label>
+                            <label><input type="checkbox" name="ext-req" value="cache"> cache</label>
+                            <label><input type="checkbox" name="ext-req" value="email"> email</label>
+                            <label><input type="checkbox" name="ext-req" value="api"> api</label>
+                        </div>
+                    </div>
+
+                    <div id="ext-error" class="inline-error hidden" role="alert"></div>
+
+                    <div class="code-block" style="margin: 0;">
+                        <div class="code-header">
+                            <span id="ext-path-label">modules/payments/denova-module.json</span>
+                            <button class="copy-btn" type="button">Salin</button>
+                        </div>
+                        <pre><code id="ext-json-out"></code></pre>
+                    </div>
                 </div>
             </section>
 
@@ -372,7 +405,11 @@ php cli/denova module:info payments</code></pre>
                             <tr><td><code>php cli/denova make:page &lt;name&gt;</code></td><td>Membuat template halaman baru di <code>pages/</code></td></tr>
                             <tr><td><code>php cli/denova make:controller &lt;Name&gt;</code></td><td>Membuat controller baru di <code>controllers/</code></td></tr>
                             <tr><td><code>php cli/denova make:module &lt;name&gt; [--extension]</code></td><td>Membuat modul (<code>module.json</code>) atau ekstensi (<code>denova-module.json</code>)</td></tr>
+                            <tr><td><code>php cli/denova make:migration &lt;name&gt;</code></td><td>Membuat file migrasi schema baru di <code>migrations/</code></td></tr>
                             <tr><td><code>php cli/denova make:auth</code></td><td>Membuat template halaman <code>login</code>, <code>register</code>, dan <code>account</code></td></tr>
+                            <tr><td><code>php cli/denova migrate [--db=] [--dir=]</code></td><td>Menjalankan migrasi pending (default <code>storage/app.sqlite</code>)</td></tr>
+                            <tr><td><code>php cli/denova migrate:rollback [--steps=1]</code></td><td>Membatalkan batch migrasi terbaru</td></tr>
+                            <tr><td><code>php cli/denova migrate:status [--db=] [--dir=]</code></td><td>Menampilkan status migrasi (<code>ran</code> / <code>pending</code>)</td></tr>
                             <tr><td><code>php cli/denova module:list</code></td><td>Menampilkan daftar seluruh modul dan ekstensi yang tersedia</td></tr>
                             <tr><td><code>php cli/denova module:info &lt;name&gt;</code></td><td>Menampilkan detail manifest, entry point, dan dependensi modul</td></tr>
                         </tbody>
@@ -389,13 +426,17 @@ php cli/denova module:info payments</code></pre>
                     </article>
                     <article class="example-item">
                         <h3><code>examples/rest-api</code></h3>
-                        <p>REST API JSON murni untuk Tasks dengan paginasi, file caching + invalidasi otomatis, validasi server-side, security headers, CORS, dan rate limiting.</p>
+                        <p>REST API JSON murni untuk Tasks menggunakan <code>DatabaseSchemaCreate()</code> dan <code>DatabaseQuery()-&gt;paginate()</code>, caching, validasi, security headers, CORS, dan rate limiting.</p>
+                    </article>
+                    <article class="example-item">
+                        <h3><code>examples/extension-demo</code></h3>
+                        <p>Contoh ekstensi komunitas <code>slugger</code> dengan <code>denova-module.json</code>, custom entry <code>src/bootstrap.php</code>, dan helper <code>SluggerMake()</code>.</p>
                     </article>
                 </div>
             </section>
 
             <footer class="doc-footer">
-                <p>DENOVA &middot; Lisensi <a href="https://github.com/Denmasmolano21/Denova/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a> &middot; Experimental <code>v0.3.0</code></p>
+                <p>DENOVA &middot; Lisensi <a href="https://github.com/Denmasmolano21/Denova/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a> &middot; Experimental <code>v0.3.1</code></p>
             </footer>
         </main>
     </div>
