@@ -235,9 +235,233 @@ document.querySelectorAll('.filter-btn').forEach((btn) => {
     });
 });
 
-// Live search
+// Live search + interactive preview dropdown
 const searchInput = document.getElementById('doc-search');
 const searchBanner = document.getElementById('search-results-banner');
+const searchDropdown = document.getElementById('search-dropdown');
+const searchWrap = searchInput.closest('.search-wrap');
+let searchMatches = [];
+let searchActiveIndex = -1;
+
+const SECTION_SHORTCUTS = [
+    { id: 'overview', navKey: 'navOverview', keywords: 'home intro ringkasan hero' },
+    { id: 'installation', navKey: 'navInstallation', keywords: 'install setup composer git clone php cli' },
+    { id: 'quickstart', navKey: 'navQuickstart', keywords: 'quickstart start hello index.php serve' },
+    { id: 'lifecycle', navKey: 'navLifecycle', keywords: 'lifecycle callback onwebstart onrequest onerror onroutenotfound onwebshutdown' },
+    { id: 'deployment', navKey: 'navDeployment', keywords: 'deploy production apache htaccess nginx docker env' },
+    { id: 'modules', navKey: 'navModules', keywords: 'modules usemodule database ui validation session auth upload middleware cache api email notification' },
+    { id: 'query-builder', navKey: 'navQueryBuilder', keywords: 'query builder sql where join leftjoin groupby having orderby limit paginate' },
+    { id: 'migrations', navKey: 'navMigrations', keywords: 'migration schema sqlite mysql rollback batch create table' },
+    { id: 'extensions', navKey: 'navExtensions', keywords: 'extension community denova-module.json manifest slugger custom entry' },
+    { id: 'api', navKey: 'navApi', keywords: 'api function reference loadenv env creategroup createroute showpage jsonresponse escape csrf' },
+    { id: 'cli', navKey: 'navCli', keywords: 'cli command terminal make:controller make:migration make:module make:page serve' },
+    { id: 'examples', navKey: 'navExamples', keywords: 'examples demo blog basic rest-api extension-demo' },
+];
+
+function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightMatch(text, query) {
+    const safe = escapeHtml(text);
+    const q = query.trim();
+    if (!q) return safe;
+    const re = new RegExp(`(${escapeRegExp(q)})`, 'ig');
+    return safe.replace(re, '<mark>$1</mark>');
+}
+
+function getSearchIndex() {
+    const items = [];
+
+    // Sections
+    SECTION_SHORTCUTS.forEach((sec) => {
+        const heading = document.querySelector(`#${sec.id} h2, #${sec.id} h1`)?.textContent?.trim() || t(sec.navKey);
+        items.push({
+            type: 'section',
+            badge: t('searchTypeSection'),
+            title: heading,
+            desc: `#${sec.id}`,
+            searchText: `${heading} ${t(sec.navKey)} ${sec.id} ${sec.keywords}`.toLowerCase(),
+            action: () => jumpToElement(document.getElementById(sec.id)),
+        });
+    });
+
+    // Modules
+    MODULES.forEach((m) => {
+        const desc = getModuleDesc(m.name);
+        items.push({
+            type: 'module',
+            badge: t('searchTypeModule'),
+            title: m.name,
+            desc: desc,
+            searchText: `${m.name} v${m.ver} ${desc} ${m.fns}`.toLowerCase(),
+            action: () => {
+                // Ensure module is visible regardless of active category filter
+                if (activeCat !== 'all') {
+                    activeCat = 'all';
+                    document.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('active', b.dataset.cat === 'all'));
+                    renderModules(searchInput.value);
+                }
+                const card = Array.from(modulesGrid.querySelectorAll('.module-item'))
+                    .find((el) => el.querySelector('.module-name')?.textContent?.trim() === m.name);
+                jumpToElement(card || document.getElementById('modules'));
+            },
+        });
+    });
+
+    // API items
+    API_ITEMS.forEach((item) => {
+        const desc = getApiDesc(item.id);
+        items.push({
+            type: 'api',
+            badge: t('searchTypeApi'),
+            title: item.sig,
+            desc: desc,
+            searchText: `${item.group} ${item.sig} ${desc}`.toLowerCase(),
+            action: () => {
+                const card = Array.from(apiList.querySelectorAll('.api-row'))
+                    .find((el) => el.querySelector('.api-sig')?.textContent?.trim() === item.sig);
+                jumpToElement(card || document.getElementById('api'));
+            },
+        });
+    });
+
+    // CLI commands
+    document.querySelectorAll('#cli tbody tr').forEach((row) => {
+        const cols = row.querySelectorAll('td');
+        if (cols.length < 2) return;
+        const cmd = cols[0].textContent.trim();
+        const desc = cols[1].textContent.trim();
+        items.push({
+            type: 'cli',
+            badge: t('searchTypeCli'),
+            title: cmd,
+            desc: desc,
+            searchText: `${cmd} ${desc} cli`.toLowerCase(),
+            action: () => jumpToElement(row),
+        });
+    });
+
+    // Examples
+    document.querySelectorAll('#examples .example-item').forEach((card) => {
+        const title = card.querySelector('h3 code')?.textContent?.trim() || card.querySelector('h3')?.textContent?.trim() || '';
+        const desc = card.querySelector('p')?.textContent?.trim() || '';
+        items.push({
+            type: 'example',
+            badge: t('searchTypeExample'),
+            title,
+            desc,
+            searchText: `${title} ${desc} example`.toLowerCase(),
+            action: () => jumpToElement(card),
+        });
+    });
+
+    return items;
+}
+
+function getPopularSearchItems() {
+    const wanted = [
+        { type: 'section', match: '#installation' },
+        { type: 'api', match: 'LoadEnv' },
+        { type: 'api', match: 'CreateGroup' },
+        { type: 'api', match: 'DatabaseQuery' },
+        { type: 'section', match: '#deployment' },
+        { type: 'example', match: 'examples/blog' },
+    ];
+    const all = getSearchIndex();
+    const picks = [];
+    wanted.forEach((w) => {
+        const found = all.find((it) => it.type === w.type && (`${it.title} ${it.desc}`).includes(w.match));
+        if (found) picks.push(found);
+    });
+    return picks;
+}
+
+function rankSearchMatches(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return getPopularSearchItems();
+
+    const scored = [];
+    getSearchIndex().forEach((item) => {
+        const titleLow = item.title.toLowerCase();
+        const descLow = item.desc.toLowerCase();
+        if (!item.searchText.includes(q)) return;
+
+        let score = 1;
+        if (titleLow === q) score = 100;
+        else if (titleLow.startsWith(q)) score = 60;
+        else if (titleLow.includes(q)) score = 35;
+        else if (descLow.includes(q)) score = 15;
+        if (item.type === 'api' || item.type === 'module') score += 4;
+        scored.push({ item, score });
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 10).map((s) => s.item);
+}
+
+function closeSearchDropdown() {
+    if (!searchDropdown) return;
+    searchDropdown.classList.add('hidden');
+    searchInput.setAttribute('aria-expanded', 'false');
+    searchActiveIndex = -1;
+}
+
+function jumpToElement(el) {
+    if (!el) return;
+    closeSearchDropdown();
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('search-target-highlight');
+    // Force reflow so pulse restarts cleanly on repeat jumps
+    void el.offsetWidth;
+    el.classList.add('search-target-highlight');
+    setTimeout(() => el.classList.remove('search-target-highlight'), 1700);
+}
+
+function renderSearchDropdown(query = '') {
+    if (!searchDropdown) return;
+    const q = query.trim();
+    searchMatches = rankSearchMatches(q);
+    searchActiveIndex = searchMatches.length > 0 ? 0 : -1;
+
+    const headText = q === ''
+        ? t('searchQuickTitle')
+        : t('searchResultsTitle').replace('{n}', String(searchMatches.length));
+
+    const bodyHtml = searchMatches.length > 0
+        ? `<div class="search-dropdown-list">${searchMatches.map((item, idx) => `
+            <button type="button" class="search-result-item${idx === searchActiveIndex ? ' active' : ''}" role="option" data-search-idx="${idx}">
+                <div class="search-result-top">
+                    <span class="search-result-title">${highlightMatch(item.title, q)}</span>
+                    <span class="search-result-badge">${escapeHtml(item.badge)}</span>
+                </div>
+                <span class="search-result-desc">${highlightMatch(item.desc, q)}</span>
+            </button>
+        `).join('')}</div>`
+        : `<div class="search-empty">${escapeHtml(t('searchNoPreview').replace('{q}', q))}</div>`;
+
+    const footHtml = `
+        <div class="search-dropdown-foot">
+            <span><kbd>↑</kbd><kbd>↓</kbd> ${escapeHtml(t('searchHintNav'))}</span>
+            <span><kbd>Enter</kbd> ${escapeHtml(t('searchHintEnter'))}</span>
+            <span><kbd>Esc</kbd> ${escapeHtml(t('searchHintEsc'))}</span>
+        </div>
+    `;
+
+    searchDropdown.innerHTML = `<div class="search-dropdown-head">${escapeHtml(headText)}</div>${bodyHtml}${footHtml}`;
+    searchDropdown.classList.remove('hidden');
+    searchInput.setAttribute('aria-expanded', 'true');
+}
+
+function updateActiveSearchItem() {
+    if (!searchDropdown) return;
+    const items = searchDropdown.querySelectorAll('.search-result-item');
+    items.forEach((el, idx) => {
+        const isActive = idx === searchActiveIndex;
+        el.classList.toggle('active', isActive);
+        if (isActive) el.scrollIntoView({ block: 'nearest' });
+    });
+}
 
 function updateSearchBanner(q, modCount, apiCount) {
     if (q.trim() === '') {
@@ -251,22 +475,75 @@ function updateSearchBanner(q, modCount, apiCount) {
     }
 }
 
+searchInput.addEventListener('focus', () => {
+    renderSearchDropdown(searchInput.value);
+});
+
 searchInput.addEventListener('input', () => {
     const q = searchInput.value;
     const modCount = renderModules(q);
     const apiCount = renderApi(q);
     updateSearchBanner(q, modCount, apiCount);
+    renderSearchDropdown(q);
+});
+
+searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (searchDropdown.classList.contains('hidden')) {
+            renderSearchDropdown(searchInput.value);
+            return;
+        }
+        if (searchMatches.length === 0) return;
+        searchActiveIndex = (searchActiveIndex + 1) % searchMatches.length;
+        updateActiveSearchItem();
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (searchMatches.length === 0) return;
+        searchActiveIndex = (searchActiveIndex - 1 + searchMatches.length) % searchMatches.length;
+        updateActiveSearchItem();
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (searchDropdown.classList.contains('hidden')) {
+            renderSearchDropdown(searchInput.value);
+        }
+        const target = searchMatches[searchActiveIndex >= 0 ? searchActiveIndex : 0];
+        if (target) {
+            target.action();
+        }
+    } else if (e.key === 'Escape') {
+        if (!searchDropdown.classList.contains('hidden')) {
+            closeSearchDropdown();
+        } else if (searchInput.value !== '') {
+            searchInput.value = '';
+            searchInput.dispatchEvent(new Event('input'));
+            closeSearchDropdown();
+        } else {
+            searchInput.blur();
+        }
+    }
+});
+
+if (searchDropdown) {
+    searchDropdown.addEventListener('click', (e) => {
+        const btn = e.target.closest('.search-result-item');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.searchIdx, 10);
+        if (searchMatches[idx]) searchMatches[idx].action();
+    });
+}
+
+document.addEventListener('click', (e) => {
+    if (searchWrap && !searchWrap.contains(e.target)) {
+        closeSearchDropdown();
+    }
 });
 
 document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== searchInput && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
         e.preventDefault();
         searchInput.focus();
-    }
-    if (e.key === 'Escape' && document.activeElement === searchInput) {
-        searchInput.value = '';
-        searchInput.dispatchEvent(new Event('input'));
-        searchInput.blur();
+        renderSearchDropdown(searchInput.value);
     }
 });
 
