@@ -3,6 +3,19 @@
 Semua perubahan penting pada proyek **DENOVA** dicatat di dokumen ini.
 Proyek mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-26 (Experimental)
+
+### Added
+- **CLI Migrasi Database:** menambahkan `make:migration <name>`, `migrate`, `migrate:rollback`, dan `migrate:status` pada `cli/denova` (mendukung opsi `--db=` dan `--dir=`, serta validasi keberadaan folder sebelum membuka database).
+- **Contoh Ekstensi Komunitas (`examples/extension-demo/`):** contoh aplikasi runnable yang memuat ekstensi `slugger` melalui `denova-module.json` dengan custom entry `src/bootstrap.php`.
+- **Manifest Builder Interaktif (`site/`):** menambahkan generator `denova-module.json` live lengkap dengan validasi anti *path traversal* dan daftar perintah CLI migrasi.
+- **README Docs Badge:** menambahkan badge dokumentasi GitHub Pages ke `README.md`.
+- **Automated Tests:** menambahkan `tests/modules/cli_migrations_test.php`.
+
+### Changed
+- Memperbarui `examples/rest-api/index.php` agar menggunakan `DatabaseSchemaCreate()` dan `DatabaseQuery()->paginate()`, `where()`, `first()`, `insert()`, `update()`, serta `delete()` (plus filter query `?status=`).
+- Menyelaraskan `Application::VERSION` ke `0.3.1`.
+
 ## [0.3.0] - 2026-12-26 (Experimental)
 
 ### Added

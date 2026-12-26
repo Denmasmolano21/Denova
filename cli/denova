@@ -11,7 +11,11 @@ declare(strict_types=1);
  *   php cli/denova make:page <name>
  *   php cli/denova make:controller <name>
  *   php cli/denova make:module <name> [--extension]
+ *   php cli/denova make:migration <name>
  *   php cli/denova make:auth
+ *   php cli/denova migrate [--db=<path>] [--dir=<path>]
+ *   php cli/denova migrate:rollback [--steps=1] [--db=<path>] [--dir=<path>]
+ *   php cli/denova migrate:status [--db=<path>] [--dir=<path>]
  *   php cli/denova module:list
  *   php cli/denova module:info <name>
  *   php cli/denova version
@@ -319,6 +323,121 @@ switch ($command) {
         echo "Selesai ({$created} template dibuat). Aktifkan modul: UseModule('database'); UseModule('session'); UseModule('authentication');" . PHP_EOL;
         exit(0);
 
+    case 'make:migration':
+        $rawName = strtolower(trim($args[1] ?? ''));
+        if ($rawName === '' || preg_match('/^[a-z0-9_-]+$/', $rawName) !== 1) {
+            fwrite(STDERR, "Usage: denova make:migration <migration-name> (e.g. create_posts_table)" . PHP_EOL);
+            exit(1);
+        }
+        $cwd = getcwd() ?: '.';
+        $dir = parseCliOption($args, '--dir=', $cwd . '/migrations');
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $slug = str_replace('-', '_', $rawName);
+        $filename = gmdate('Ymd_His') . '_' . $slug . '.php';
+        $file = rtrim($dir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename;
+        $tableGuess = 'items';
+        if (preg_match('/^create_([a-z0-9_]+?)(?:_table)?$/', $slug, $m) === 1) {
+            $tableGuess = $m[1];
+        }
+        $template = <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        /**
+         * DENOVA Migration: {$slug}
+         */
+        return [
+            'up' => function (): void {
+                DatabaseSchemaCreate('{$tableGuess}', [
+                    'id' => 'id',
+                    'name' => 'string:150',
+                    'created_at' => 'datetime',
+                ]);
+            },
+            'down' => function (): void {
+                DatabaseSchemaDrop('{$tableGuess}');
+            },
+        ];
+
+        PHP;
+        file_put_contents($file, $template);
+        echo "Migrasi dibuat: {$file}" . PHP_EOL;
+        exit(0);
+
+    case 'migrate':
+        $cwd = getcwd() ?: '.';
+        $dbPath = parseCliOption($args, '--db=', $cwd . '/storage/app.sqlite');
+        $dir = parseCliOption($args, '--dir=', $cwd . '/migrations');
+        if (!is_dir($dir)) {
+            fwrite(STDERR, "Error: migrations directory '{$dir}' was not found." . PHP_EOL);
+            exit(1);
+        }
+        UseModule('database');
+        DatabaseConnect(['driver' => 'sqlite', 'database' => $dbPath]);
+        $result = DatabaseMigrate($dir);
+        if ($result['applied'] === []) {
+            echo "Tidak ada migrasi pending." . PHP_EOL;
+            exit(0);
+        }
+        echo "Migrasi berhasil (batch {$result['batch']}):" . PHP_EOL;
+        foreach ($result['applied'] as $name) {
+            echo "  [RAN] {$name}" . PHP_EOL;
+        }
+        exit(0);
+
+    case 'migrate:rollback':
+        $cwd = getcwd() ?: '.';
+        $dbPath = parseCliOption($args, '--db=', $cwd . '/storage/app.sqlite');
+        $dir = parseCliOption($args, '--dir=', $cwd . '/migrations');
+        $steps = max(1, (int) parseCliOption($args, '--steps=', '1'));
+        if (!is_dir($dir)) {
+            fwrite(STDERR, "Error: migrations directory '{$dir}' was not found." . PHP_EOL);
+            exit(1);
+        }
+        UseModule('database');
+        DatabaseConnect(['driver' => 'sqlite', 'database' => $dbPath]);
+        $result = DatabaseMigrateRollback($dir, $steps);
+        if ($result['rolled_back'] === []) {
+            echo "Tidak ada migrasi untuk di-rollback." . PHP_EOL;
+            exit(0);
+        }
+        echo "Rollback selesai:" . PHP_EOL;
+        foreach ($result['rolled_back'] as $name) {
+            echo "  [REVERTED] {$name}" . PHP_EOL;
+        }
+        exit(0);
+
+    case 'migrate:status':
+        $cwd = getcwd() ?: '.';
+        $dbPath = parseCliOption($args, '--db=', $cwd . '/storage/app.sqlite');
+        $dir = parseCliOption($args, '--dir=', $cwd . '/migrations');
+        if (!is_dir($dir)) {
+            fwrite(STDERR, "Error: migrations directory '{$dir}' was not found." . PHP_EOL);
+            exit(1);
+        }
+        UseModule('database');
+        DatabaseConnect(['driver' => 'sqlite', 'database' => $dbPath]);
+        $rows = DatabaseMigrationStatus($dir);
+        if ($rows === []) {
+            echo "Tidak ada file migrasi ditemukan di {$dir}." . PHP_EOL;
+            exit(0);
+        }
+        echo sprintf("%-36s %-10s %-7s %s" . PHP_EOL, 'Migration', 'Status', 'Batch', 'Ran At');
+        echo str_repeat('-', 78) . PHP_EOL;
+        foreach ($rows as $row) {
+            echo sprintf(
+                "%-36s %-10s %-7s %s" . PHP_EOL,
+                $row['migration'],
+                $row['status'],
+                $row['batch'] !== null ? (string) $row['batch'] : '-',
+                $row['ran_at'] ?? '-'
+            );
+        }
+        exit(0);
+
     case 'serve':
         $address = $args[1] ?? '127.0.0.1:8080';
         $cwd = getcwd() ?: $frameworkRoot;
@@ -352,6 +471,22 @@ switch ($command) {
         exit(1);
 }
 
+/**
+ * Extract a --flag=value option from CLI arguments, falling back to $default.
+ *
+ * @param array<int, string> $args
+ */
+function parseCliOption(array $args, string $prefix, string $default): string
+{
+    foreach ($args as $arg) {
+        if (str_starts_with($arg, $prefix)) {
+            $value = substr($arg, strlen($prefix));
+            return $value !== '' ? $value : $default;
+        }
+    }
+    return $default;
+}
+
 function printHelp(): void
 {
     echo <<<TEXT
@@ -361,16 +496,20 @@ function printHelp(): void
       php cli/denova <command> [arguments]
 
     Commands:
-      create <name>                 Membuat proyek DENOVA baru
-      serve [host:port]             Menjalankan development server bawaan PHP (default 127.0.0.1:8080)
-      make:page <name>              Membuat template halaman baru di folder pages/
-      make:controller <name>        Membuat controller baru di folder controllers/
+      create <name>                   Membuat proyek DENOVA baru
+      serve [host:port]               Menjalankan development server bawaan PHP (default 127.0.0.1:8080)
+      make:page <name>                Membuat template halaman baru di folder pages/
+      make:controller <name>          Membuat controller baru di folder controllers/
       make:module <name> [--extension] Membuat modul baru (atau ekstensi denova-module.json)
-      make:auth                     Membuat template halaman login, register, dan account
-      module:list                   Menampilkan daftar modul yang tersedia
-      module:info <name>            Menampilkan detail manifest dan dependensi modul
-      version                       Menampilkan versi DENOVA
-      help                          Menampilkan bantuan ini
+      make:migration <name>           Membuat file migrasi schema baru di folder migrations/
+      make:auth                       Membuat template halaman login, register, dan account
+      migrate [--db=] [--dir=]        Menjalankan migrasi pending (default storage/app.sqlite)
+      migrate:rollback [--steps=1]    Membatalkan batch migrasi terakhir
+      migrate:status [--db=] [--dir=] Menampilkan status migrasi (ran / pending)
+      module:list                     Menampilkan daftar modul yang tersedia
+      module:info <name>              Menampilkan detail manifest dan dependensi modul
+      version                         Menampilkan versi DENOVA
+      help                            Menampilkan bantuan ini
 
     TEXT;
 }

@@ -12,7 +12,7 @@ use Throwable;
  */
 class Application
 {
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.3.1';
 
     private const ALLOWED_EVENTS = [
         'OnWebStart',
