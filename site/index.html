@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DENOVA Docs — Build the Web, Your Way.</title>
-    <meta name="description" content="Dokumentasi interaktif resmi ekosistem PHP DENOVA v0.3.1: instalasi, referensi API, 11 modul bawaan, query builder, migrasi schema, ekstensi denova-module.json, dan CLI.">
+    <meta name="description" content="Dokumentasi interaktif resmi ekosistem PHP DENOVA v0.4.0: instalasi, .env, route groups, controller binding, query builder join, deployment, dan referensi API.">
     <link rel="icon" type="image/svg+xml" href="assets/denova-favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 <body>
     <header class="topbar">
         <div class="topbar-left">
-            <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Buka navigasi" type="button">
+            <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Buka navigasi" data-i18n-aria="menuAria" type="button">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
             <a href="#overview" class="brand">
@@ -24,18 +24,27 @@
                     <path d="M46 43H63L81 64L63 85H46L64 64L46 43Z" fill="var(--logo-chevron)"/>
                 </svg>
                 <span class="brand-name">DENOVA</span>
-                <span class="version-tag">v0.3.1</span>
+                <span class="version-tag">v0.4.0</span>
             </a>
         </div>
 
         <div class="search-wrap">
             <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-            <input id="doc-search" type="search" placeholder="Cari fungsi, modul, atau perintah CLI... (tekan /)" autocomplete="off" aria-label="Cari dokumentasi">
+            <input id="doc-search" type="search" placeholder="Cari fungsi, modul, atau perintah CLI... (tekan /)" data-i18n-placeholder="searchPlaceholder" autocomplete="off" aria-label="Cari dokumentasi" data-i18n-aria="searchAria">
             <kbd class="search-kbd">/</kbd>
         </div>
 
         <div class="topbar-right">
-            <button id="theme-toggle" class="icon-btn" aria-label="Ubah tema gelap/terang" title="Ubah tema" type="button">
+            <div class="lang-wrap">
+                <select id="lang-select" class="lang-select" aria-label="Pilih bahasa" data-i18n-aria="langAria">
+                    <option value="id">ID · Bahasa</option>
+                    <option value="en">EN · English</option>
+                    <option value="es">ES · Español</option>
+                    <option value="ja">JA · 日本語</option>
+                    <option value="zh">ZH · 中文</option>
+                </select>
+            </div>
+            <button id="theme-toggle" class="icon-btn" aria-label="Ubah tema gelap/terang" title="Ubah tema" data-i18n-title="themeTitle" type="button">
                 <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                 <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
             </button>
@@ -49,24 +58,25 @@
         <aside id="sidebar" class="sidebar" aria-label="Navigasi dokumentasi">
             <nav>
                 <div class="nav-group">
-                    <p class="nav-label">Panduan</p>
-                    <a href="#overview" class="nav-link active">Ringkasan</a>
-                    <a href="#installation" class="nav-link">Instalasi</a>
-                    <a href="#quickstart" class="nav-link">Mulai Cepat</a>
-                    <a href="#lifecycle" class="nav-link">Lifecycle &amp; Callback</a>
+                    <p class="nav-label" data-i18n="navGuide">Panduan</p>
+                    <a href="#overview" class="nav-link active" data-i18n="navOverview">Ringkasan</a>
+                    <a href="#installation" class="nav-link" data-i18n="navInstallation">Instalasi</a>
+                    <a href="#quickstart" class="nav-link" data-i18n="navQuickstart">Mulai Cepat</a>
+                    <a href="#lifecycle" class="nav-link" data-i18n="navLifecycle">Lifecycle &amp; Callback</a>
+                    <a href="#deployment" class="nav-link" data-i18n="navDeployment">Deployment</a>
                 </div>
                 <div class="nav-group">
-                    <p class="nav-label">Ekosistem</p>
-                    <a href="#modules" class="nav-link">11 Modul Bawaan</a>
-                    <a href="#query-builder" class="nav-link">Query Builder Interaktif</a>
-                    <a href="#migrations" class="nav-link">Migrasi Schema</a>
-                    <a href="#extensions" class="nav-link">Ekstensi (denova-module.json)</a>
+                    <p class="nav-label" data-i18n="navEcosystem">Ekosistem</p>
+                    <a href="#modules" class="nav-link" data-i18n="navModules">11 Modul Bawaan</a>
+                    <a href="#query-builder" class="nav-link" data-i18n="navQueryBuilder">Query Builder Interaktif</a>
+                    <a href="#migrations" class="nav-link" data-i18n="navMigrations">Migrasi Schema</a>
+                    <a href="#extensions" class="nav-link" data-i18n="navExtensions">Ekstensi (denova-module.json)</a>
                 </div>
                 <div class="nav-group">
-                    <p class="nav-label">Referensi</p>
-                    <a href="#api" class="nav-link">API Publik</a>
-                    <a href="#cli" class="nav-link">Perintah CLI</a>
-                    <a href="#examples" class="nav-link">Contoh Aplikasi</a>
+                    <p class="nav-label" data-i18n="navReference">Referensi</p>
+                    <a href="#api" class="nav-link" data-i18n="navApi">API Publik</a>
+                    <a href="#cli" class="nav-link" data-i18n="navCli">Perintah CLI</a>
+                    <a href="#examples" class="nav-link" data-i18n="navExamples">Contoh Aplikasi</a>
                 </div>
             </nav>
             <div class="sidebar-footer">
@@ -87,51 +97,51 @@
                     </svg>
                     <h1>Build the Web, Your Way.</h1>
                 </div>
-                <p class="lead">
+                <p class="lead" data-i18n="heroLead">
                     DENOVA adalah ekosistem pengembangan web PHP modular dengan fungsi siap pakai yang sederhana,
                     prepared statements secara default, lifecycle callback yang jelas, dan nol dependensi runtime.
                 </p>
                 <div class="hero-actions">
-                    <a href="#installation" class="btn btn-primary">Panduan Instalasi</a>
-                    <a href="#query-builder" class="btn btn-secondary">Coba Query Builder</a>
+                    <a href="#installation" class="btn btn-primary" data-i18n="heroCtaInstall">Panduan Instalasi</a>
+                    <a href="#query-builder" class="btn btn-secondary" data-i18n="heroCtaQb">Coba Query Builder</a>
                 </div>
                 <dl class="facts">
                     <div>
-                        <dt>Versi Aktif</dt>
-                        <dd>0.3.1 (Experimental)</dd>
+                        <dt data-i18n="factVersionLabel">Versi Aktif</dt>
+                        <dd>0.4.0 (Experimental)</dd>
                     </div>
                     <div>
-                        <dt>Modul Bawaan</dt>
-                        <dd>11 Modul Siap Pakai</dd>
+                        <dt data-i18n="factModulesLabel">Modul Bawaan</dt>
+                        <dd data-i18n="factModulesVal">11 Modul Siap Pakai</dd>
                     </div>
                     <div>
-                        <dt>Database</dt>
+                        <dt data-i18n="factDbLabel">Database</dt>
                         <dd>SQLite &amp; MySQL (PDO)</dd>
                     </div>
                     <div>
-                        <dt>Persyaratan</dt>
+                        <dt data-i18n="factReqLabel">Persyaratan</dt>
                         <dd>PHP &ge; 8.2</dd>
                     </div>
                 </dl>
             </section>
 
             <section id="installation" class="doc-section">
-                <h2>Instalasi</h2>
-                <p>
-                    DENOVA dirancang <strong>zero runtime dependencies</strong> — Anda bisa langsung meng-clone repository
+                <h2 data-i18n="installTitle">Instalasi</h2>
+                <p data-i18n="installLead">
+                    DENOVA dirancang zero runtime dependencies — Anda bisa langsung meng-clone repository
                     tanpa install paket tambahan, atau mengintegrasikannya melalui Composer.
                 </p>
 
                 <div class="install-step">
                     <div class="step-head">
                         <span class="step-num">1</span>
-                        <h3>Cek Prasyarat Sistem</h3>
+                        <h3 data-i18n="installStep1Title">Cek Prasyarat Sistem</h3>
                     </div>
-                    <p>Pastikan <strong>PHP &ge; 8.2</strong> sudah terpasang beserta ekstensi <code>pdo_sqlite</code>, <code>mbstring</code>, <code>json</code>, dan <code>session</code>.</p>
+                    <p data-i18n="installStep1Desc">Pastikan PHP &gt;= 8.2 sudah terpasang beserta ekstensi pdo_sqlite, mbstring, json, dan session.</p>
                     <div class="code-block" data-lang="bash">
                         <div class="code-header">
-                            <span>Cek versi &amp; ekstensi PHP</span>
-                            <button class="copy-btn" type="button">Salin</button>
+                            <span>php -v</span>
+                            <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                         </div>
 <pre><code>php -v
 php -m | grep -E "pdo_sqlite|mbstring|json|session"</code></pre>
@@ -141,43 +151,42 @@ php -m | grep -E "pdo_sqlite|mbstring|json|session"</code></pre>
                 <div class="install-step">
                     <div class="step-head">
                         <span class="step-num">2</span>
-                        <h3>Pilih Metode Instalasi</h3>
+                        <h3 data-i18n="installStep2Title">Pilih Metode Instalasi</h3>
                     </div>
                     <div class="install-tabs" role="tablist" aria-label="Metode instalasi DENOVA">
-                        <button class="install-tab active" type="button" data-install="clone">Git Clone (Disarankan)</button>
-                        <button class="install-tab" type="button" data-install="composer">Composer (PSR-4)</button>
-                        <button class="install-tab" type="button" data-install="cli">Buat Proyek Baru (CLI)</button>
+                        <button class="install-tab active" type="button" data-install="clone" data-i18n="installTabClone">Git Clone (Disarankan)</button>
+                        <button class="install-tab" type="button" data-install="composer" data-i18n="installTabComposer">Composer (PSR-4)</button>
+                        <button class="install-tab" type="button" data-install="cli" data-i18n="installTabCli">Buat Proyek Baru (CLI)</button>
                     </div>
 
                     <div class="install-panel" data-panel="clone">
-                        <p>Paling cepat dan cocok untuk mencoba contoh aplikasi maupun membuat proyek baru tanpa dependensi eksternal.</p>
                         <div class="code-block" data-lang="bash">
                             <div class="code-header">
-                                <span>Clone repository dari GitHub</span>
-                                <button class="copy-btn" type="button">Salin</button>
+                                <span>git clone</span>
+                                <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                             </div>
 <pre><code>git clone https://github.com/Denmasmolano21/Denova.git
 cd Denova
+cp .env.example .env
 
-# Pastikan versi CLI aktif
+# Check CLI version
 php cli/denova version</code></pre>
                         </div>
                     </div>
 
                     <div class="install-panel hidden" data-panel="composer">
-                        <p>Gunakan Composer jika ingin autoload PSR-4 (<code>Denova\Core\</code>) dan file bootstrap otomatis di proyek yang sudah ada.</p>
                         <div class="code-block" data-lang="bash">
                             <div class="code-header">
-                                <span>Instalasi via Composer (repository GitHub)</span>
-                                <button class="copy-btn" type="button">Salin</button>
+                                <span>Composer (VCS / Packagist)</span>
+                                <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                             </div>
 <pre><code>composer config repositories.denova vcs https://github.com/Denmasmolano21/Denova.git
 composer require denova/framework:dev-main</code></pre>
                         </div>
                         <div class="code-block" data-lang="php">
                             <div class="code-header">
-                                <span>Gunakan di index.php</span>
-                                <button class="copy-btn" type="button">Salin</button>
+                                <span>index.php</span>
+                                <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                             </div>
 <pre><code>&lt;?php
 
@@ -185,17 +194,17 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-CreateRoute('GET', '/', fn () =&gt; JsonResponse(['status' =&gt; 'ok']));
+LoadEnv(__DIR__ . '/.env');
+CreateRoute('GET', '/', fn () =&gt; JsonResponse(['status' =&gt; 'ok', 'env' =&gt; Env('APP_ENV', 'development')]));
 RunWeb();</code></pre>
                         </div>
                     </div>
 
                     <div class="install-panel hidden" data-panel="cli">
-                        <p>Setelah repository DENOVA ter-clone, gunakan CLI bawaan untuk men-scaffold proyek website baru yang rapi.</p>
                         <div class="code-block" data-lang="bash">
                             <div class="code-header">
-                                <span>Membuat dan menjalankan proyek baru</span>
-                                <button class="copy-btn" type="button">Salin</button>
+                                <span>CLI scaffold</span>
+                                <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                             </div>
 <pre><code>cd Denova
 php cli/denova create my-app
@@ -208,35 +217,37 @@ php ../cli/denova serve 127.0.0.1:8080</code></pre>
                 <div class="install-step">
                     <div class="step-head">
                         <span class="step-num">3</span>
-                        <h3>Verifikasi Instalasi</h3>
+                        <h3 data-i18n="installStep3Title">Verifikasi Instalasi</h3>
                     </div>
-                    <p>Jalankan automated test suite bawaan untuk memastikan seluruh core dan modul berjalan normal.</p>
+                    <p data-i18n="installStep3Desc">Jalankan automated test suite bawaan untuk memastikan seluruh core dan modul berjalan normal.</p>
                     <div class="code-block" data-lang="bash">
                         <div class="code-header">
-                            <span>Jalankan seluruh automated test</span>
-                            <button class="copy-btn" type="button">Salin</button>
+                            <span>php tests/run.php</span>
+                            <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                         </div>
-<pre><code>php tests/run.php
-# Output yang diharapkan: Total: 25 passed, 0 failed, 240 assertions</code></pre>
+<pre><code>php tests/run.php</code></pre>
                     </div>
                 </div>
 
                 <div class="install-step">
                     <div class="step-head">
                         <span class="step-num">4</span>
-                        <h3>Struktur Folder Proyek</h3>
+                        <h3 data-i18n="installStep4Title">Struktur Folder Proyek</h3>
                     </div>
                     <div class="code-block">
                         <div class="code-header">
-                            <span>Hasil scaffolding denova create my-app</span>
-                            <button class="copy-btn" type="button">Salin</button>
+                            <span>denova create my-app</span>
+                            <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                         </div>
 <pre><code>my-app/
-├── index.php         # Entry point, route, dan lifecycle callbacks
-├── pages/            # Template halaman PHP (layout.php, home.php)
-├── components/       # Komponen UI reusable
-├── modules/          # Modul &amp; ekstensi lokal (denova-module.json)
-└── storage/          # File log &amp; database SQLite lokal</code></pre>
+├── .env.example      # Template environment variables
+├── index.php         # Entry point, routes, groups &amp; callbacks
+├── controllers/      # Controller classes (make:controller)
+├── migrations/       # Batch schema migrations (make:migration)
+├── pages/            # PHP page templates (layout.php, home.php)
+├── components/       # Reusable UI components
+├── modules/          # Local modules &amp; denova-module.json extensions
+└── storage/          # Logs &amp; local SQLite database</code></pre>
                     </div>
                 </div>
 
@@ -244,70 +255,73 @@ php ../cli/denova serve 127.0.0.1:8080</code></pre>
                     <table>
                         <thead>
                             <tr>
-                                <th>Kendala Umum</th>
-                                <th>Solusi Cepat</th>
+                                <th data-i18n="installTroubleCol1">Kendala Umum</th>
+                                <th data-i18n="installTroubleCol2">Solusi Cepat</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td><code>could not find driver</code> (SQLite)</td>
-                                <td>Aktifkan <code>extension=pdo_sqlite</code> di file <code>php.ini</code> atau install paket <code>php-sqlite3</code>.</td>
+                                <td>Enable <code>extension=pdo_sqlite</code> in <code>php.ini</code> or install <code>php-sqlite3</code>.</td>
                             </tr>
                             <tr>
-                                <td>Port <code>8080</code> sudah dipakai</td>
-                                <td>Gunakan port lain, misalnya <code>php cli/denova serve 127.0.0.1:8088</code>.</td>
+                                <td>Port <code>8080</code> already in use</td>
+                                <td>Use another port: <code>php cli/denova serve 127.0.0.1:8088</code>.</td>
                             </tr>
                             <tr>
-                                <td><code>php</code> tidak dikenali (Windows)</td>
-                                <td>Tambahkan folder PHP (misalnya <code>C:\laragon\bin\php\...</code> atau <code>C:\xampp\php</code>) ke Environment Variable <code>PATH</code>.</td>
+                                <td><code>php</code> not recognized (Windows)</td>
+                                <td>Add your PHP folder (e.g. <code>C:\laragon\bin\php\...</code>) to <code>PATH</code>.</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             </section>
 
-
             <section id="quickstart" class="doc-section">
-                <h2>Mulai Cepat</h2>
-                <p>Jalankan proyek pertama Anda hanya dengan satu file bootstrap <code>denova.php</code> atau melalui CLI bawaan.</p>
+                <h2 data-i18n="quickstartTitle">Mulai Cepat</h2>
+                <p data-i18n="quickstartLead">Jalankan proyek pertama Anda hanya dengan satu file bootstrap denova.php atau melalui CLI bawaan.</p>
 
                 <div class="code-block" data-lang="bash">
                     <div class="code-header">
-                        <span>Menjalankan contoh aplikasi</span>
-                        <button class="copy-btn" type="button">Salin</button>
+                        <span>Examples</span>
+                        <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                     </div>
-<pre><code># Web app lengkap (Notes + Auth + Secure Upload)
+<pre><code># Mini Blog Showcase (.env + CreateGroup + Controller Binding + Joins + Auth + slugger)
+cd examples/blog
+php ../../cli/denova serve 127.0.0.1:8083
+
+# Notes CRUD + Auth + Upload
 cd examples/basic
 php ../../cli/denova serve 127.0.0.1:8080
 
-# REST API JSON murni (Tasks API + Cache + Rate Limit)
+# Pure JSON REST API
 cd examples/rest-api
 php ../../cli/denova serve 127.0.0.1:8081</code></pre>
                 </div>
 
                 <div class="code-block" data-lang="php">
                     <div class="code-header">
-                        <span>index.php minimal</span>
-                        <button class="copy-btn" type="button">Salin</button>
+                        <span>index.php (v0.4.0)</span>
+                        <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                     </div>
 <pre><code>&lt;?php
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/denova.php';
+require_once __DIR__ . '/controllers/PostController.php';
+
+LoadEnv(__DIR__ . '/.env');
 
 OnWebStart(function (): void {
-    DenovaLog('DENOVA website started');
+    DenovaLog('DENOVA website started', 'INFO', ['env' =&gt; Env('APP_ENV', 'development')]);
 });
 
-CreateRoute('GET', '/', function (): void {
-    ShowPage('home', ['title' =&gt; 'Beranda']);
-});
+CreateRoute('GET', '/', fn () =&gt; ShowPage('home', ['title' =&gt; Env('APP_NAME', 'DENOVA')]));
 
-CreateRoute('GET', '/hello/{name}', function ($request): void {
-    JsonResponse([
-        'message' =&gt; 'Halo, ' . ($request-&gt;param('name') ?? 'Developer'),
-    ]);
+CreateGroup('/api', [ApiCorsMiddleware()], function (): void {
+    CreateRoute('GET', '/posts', [PostController::class, 'index']);
+    CreateRoute('GET', '/posts/{slug}', [PostController::class, 'show']);
 });
 
 RunWeb();</code></pre>
@@ -315,14 +329,14 @@ RunWeb();</code></pre>
             </section>
 
             <section id="lifecycle" class="doc-section">
-                <h2>Lifecycle &amp; Callback</h2>
-                <p>Setiap request HTTP mengalir melalui urutan callback terprediksi. Klik salah satu tahap untuk melihat fungsi dan penggunaannya.</p>
+                <h2 data-i18n="lifecycleTitle">Lifecycle &amp; Callback</h2>
+                <p data-i18n="lifecycleLead">Setiap request HTTP mengalir melalui urutan callback terprediksi. Klik salah satu tahap untuk melihat fungsi dan penggunaannya.</p>
 
                 <div class="lifecycle-strip" role="tablist" aria-label="Tahap lifecycle DENOVA">
                     <button class="stage-btn active" type="button" data-stage="start">OnWebStart</button>
                     <button class="stage-btn" type="button" data-stage="ready">OnWebReady</button>
                     <button class="stage-btn" type="button" data-stage="request">OnRequest</button>
-                    <button class="stage-btn" type="button" data-stage="route">Route / Middleware</button>
+                    <button class="stage-btn" type="button" data-stage="route">Route / Group</button>
                     <button class="stage-btn" type="button" data-stage="notfound">OnRouteNotFound</button>
                     <button class="stage-btn" type="button" data-stage="error">OnError</button>
                     <button class="stage-btn" type="button" data-stage="shutdown">OnWebShutdown</button>
@@ -330,46 +344,152 @@ RunWeb();</code></pre>
                 <div id="stage-detail" class="detail-panel" aria-live="polite"></div>
             </section>
 
+            <section id="deployment" class="doc-section">
+                <h2 data-i18n="deployTitle">Deployment (Apache, Nginx &amp; Docker)</h2>
+                <p data-i18n="deployLead">Siapkan DENOVA di server produksi dengan konfigurasi .env (APP_DEBUG=false), perlindungan folder internal, dan aturan rewrite web server.</p>
+
+                <div class="deploy-tabs" role="tablist" aria-label="Deployment configs">
+                    <button class="deploy-tab active" type="button" data-deploy="apache" data-i18n="deployTabApache">Apache (.htaccess)</button>
+                    <button class="deploy-tab" type="button" data-deploy="nginx" data-i18n="deployTabNginx">Nginx</button>
+                    <button class="deploy-tab" type="button" data-deploy="docker" data-i18n="deployTabDocker">Docker</button>
+                    <button class="deploy-tab" type="button" data-deploy="env" data-i18n="deployTabEnv">.env Produksi</button>
+                </div>
+
+                <div class="deploy-panel" data-deploy-panel="apache">
+                    <div class="code-block" data-lang="apache">
+                        <div class="code-header">
+                            <span>.htaccess</span>
+                            <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
+                        </div>
+<pre><code>&lt;IfModule mod_rewrite.c&gt;
+    RewriteEngine On
+
+    # Block internal directories
+    RewriteRule ^(storage|core|modules|migrations|controllers)(/|$) - [F,L,NC]
+
+    # Block sensitive files
+    RewriteRule (^|/)\.env(\..*)?$ - [F,L,NC]
+    RewriteRule \.(sqlite|sqlite-journal|log)$ - [F,L,NC]
+
+    # Front controller rewrite
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+&lt;/IfModule&gt;
+
+Options -Indexes</code></pre>
+                    </div>
+                </div>
+
+                <div class="deploy-panel hidden" data-deploy-panel="nginx">
+                    <div class="code-block" data-lang="nginx">
+                        <div class="code-header">
+                            <span>nginx.conf</span>
+                            <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
+                        </div>
+<pre><code>server {
+    listen 80;
+    server_name example.com;
+    root /var/www/denova-app;
+    index index.php;
+
+    location ~ /\.(?!well-known) { deny all; }
+    location ~* ^/(storage|core|modules|migrations|controllers)(/|$) { deny all; }
+    location ~* \.(sqlite|sqlite-journal|log)$ { deny all; }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="deploy-panel hidden" data-deploy-panel="docker">
+                    <div class="code-block" data-lang="dockerfile">
+                        <div class="code-header">
+                            <span>Dockerfile</span>
+                            <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
+                        </div>
+<pre><code>FROM php:8.4-cli-alpine
+
+RUN apk add --no-cache sqlite-dev oniguruma-dev \
+    &amp;&amp; docker-php-ext-install pdo_sqlite mbstring
+
+WORKDIR /app
+COPY . /app
+
+EXPOSE 8080
+CMD ["php", "-S", "0.0.0.0:8080", "-t", "/app/examples/blog", "/app/examples/blog/index.php"]</code></pre>
+                    </div>
+                </div>
+
+                <div class="deploy-panel hidden" data-deploy-panel="env">
+                    <div class="code-block" data-lang="ini">
+                        <div class="code-header">
+                            <span>.env</span>
+                            <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
+                        </div>
+<pre><code>APP_NAME="DENOVA Production"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://example.com
+APP_ALLOW_EXTERNAL_REDIRECTS=false
+
+DB_DRIVER=sqlite
+DB_DATABASE=storage/app.sqlite
+SESSION_SECURE=true</code></pre>
+                    </div>
+                </div>
+
+                <p class="muted" style="font-size:0.88rem;" data-i18n="deployNote">
+                    Tips keamanan: pastikan folder storage/, core/, modules/, migrations/, serta file .env, *.sqlite, dan *.log diblokir dari akses publik.
+                </p>
+            </section>
+
             <section id="modules" class="doc-section">
                 <div class="section-head">
                     <div>
-                        <h2>11 Modul Bawaan</h2>
-                        <p>Aktifkan hanya modul yang dibutuhkan dengan <code>UseModule('nama')</code>.</p>
+                        <h2 data-i18n="modulesTitle">11 Modul Bawaan</h2>
+                        <p data-i18n="modulesLead">Aktifkan hanya modul yang dibutuhkan dengan UseModule('nama').</p>
                     </div>
                     <div class="filter-tabs" role="group" aria-label="Filter kategori modul">
-                        <button class="filter-btn active" type="button" data-cat="all">Semua</button>
-                        <button class="filter-btn" type="button" data-cat="data">Data &amp; UI</button>
-                        <button class="filter-btn" type="button" data-cat="security">Keamanan</button>
-                        <button class="filter-btn" type="button" data-cat="api">API &amp; Utilitas</button>
+                        <button class="filter-btn active" type="button" data-cat="all" data-i18n="filterAll">Semua</button>
+                        <button class="filter-btn" type="button" data-cat="data" data-i18n="filterData">Data &amp; UI</button>
+                        <button class="filter-btn" type="button" data-cat="security" data-i18n="filterSecurity">Keamanan</button>
+                        <button class="filter-btn" type="button" data-cat="api" data-i18n="filterApi">API &amp; Utilitas</button>
                     </div>
                 </div>
                 <div id="modules-grid" class="modules-grid"></div>
             </section>
 
             <section id="query-builder" class="doc-section">
-                <h2>Query Builder Interaktif</h2>
-                <p>
-                    Bangun query SQL berparameter secara aman melalui <code>DatabaseQuery()</code>.
-                    Semua nama tabel dan kolom divalidasi ketat dengan <code>DatabaseAssertIdentifier()</code>,
-                    dan seluruh nilai otomatis di-bind sebagai prepared statement.
+                <h2 data-i18n="qbTitle">Query Builder Interaktif</h2>
+                <p data-i18n="qbLead">
+                    Bangun query SQL berparameter secara aman melalui DatabaseQuery(). Mendukung join(), leftJoin(), groupBy(), dan having() dengan validasi identifier ketat.
                 </p>
 
                 <div class="sandbox">
                     <div class="sandbox-controls">
                         <div class="field">
-                            <label for="qb-table">Tabel</label>
-                            <input id="qb-table" type="text" value="tasks">
+                            <label for="qb-table" data-i18n="qbTable">Tabel</label>
+                            <input id="qb-table" type="text" value="posts">
                         </div>
                         <div class="field">
-                            <label for="qb-select">Kolom Select</label>
-                            <input id="qb-select" type="text" value="id, title, status">
+                            <label for="qb-select" data-i18n="qbSelect">Kolom Select</label>
+                            <input id="qb-select" type="text" value="posts.id, posts.title, users.name AS author_name">
                         </div>
                         <div class="field">
-                            <label for="qb-where-col">WHERE Kolom</label>
-                            <input id="qb-where-col" type="text" value="status">
+                            <label for="qb-where-col" data-i18n="qbWhereCol">WHERE Kolom</label>
+                            <input id="qb-where-col" type="text" value="posts.published">
                         </div>
                         <div class="field">
-                            <label for="qb-where-op">Operator</label>
+                            <label for="qb-where-op" data-i18n="qbWhereOp">Operator</label>
                             <select id="qb-where-op">
                                 <option value="=">=</option>
                                 <option value="!=">!=</option>
@@ -380,22 +500,22 @@ RunWeb();</code></pre>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="qb-where-val">Nilai</label>
-                            <input id="qb-where-val" type="text" value="doing">
+                            <label for="qb-where-val" data-i18n="qbWhereVal">Nilai</label>
+                            <input id="qb-where-val" type="text" value="1">
                         </div>
                         <div class="field">
-                            <label for="qb-order-col">Order By</label>
-                            <input id="qb-order-col" type="text" value="id">
+                            <label for="qb-order-col" data-i18n="qbOrderCol">Order By</label>
+                            <input id="qb-order-col" type="text" value="posts.id">
                         </div>
                         <div class="field">
-                            <label for="qb-order-dir">Arah</label>
+                            <label for="qb-order-dir" data-i18n="qbOrderDir">Arah</label>
                             <select id="qb-order-dir">
                                 <option value="DESC">DESC</option>
                                 <option value="ASC">ASC</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="qb-limit">Limit</label>
+                            <label for="qb-limit" data-i18n="qbLimit">Limit</label>
                             <input id="qb-limit" type="number" min="0" max="500" value="10">
                         </div>
                     </div>
@@ -405,15 +525,15 @@ RunWeb();</code></pre>
                     <div class="sandbox-outputs">
                         <div class="code-block">
                             <div class="code-header">
-                                <span>Kode PHP (DENOVA)</span>
-                                <button class="copy-btn" type="button">Salin</button>
+                                <span data-i18n="qbPhpLabel">Kode PHP (DENOVA)</span>
+                                <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                             </div>
                             <pre><code id="qb-php-out"></code></pre>
                         </div>
                         <div class="code-block">
                             <div class="code-header">
-                                <span>SQL Terkompilasi &amp; Binding</span>
-                                <button class="copy-btn" type="button">Salin</button>
+                                <span data-i18n="qbSqlLabel">SQL Terkompilasi &amp; Binding</span>
+                                <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                             </div>
                             <pre><code id="qb-sql-out"></code></pre>
                         </div>
@@ -422,19 +542,19 @@ RunWeb();</code></pre>
             </section>
 
             <section id="migrations" class="doc-section">
-                <h2>Migrasi Schema SQLite &amp; MySQL</h2>
-                <p>
+                <h2 data-i18n="migrationsTitle">Migrasi Schema SQLite &amp; MySQL</h2>
+                <p data-i18n="migrationsLead">
                     Definisikan tabel dengan sintaks portabel untuk SQLite dan MySQL sekaligus,
-                    lalu jalankan migrasi bertahap (<em>batch tracking</em>) dan rollback aman lewat <code>DatabaseMigrate()</code>.
+                    lalu jalankan migrasi bertahap (batch tracking) dan rollback aman lewat DatabaseMigrate().
                 </p>
 
                 <div class="code-block" data-lang="php">
                     <div class="code-header">
-                        <span>Membuat tabel &amp; menjalankan migrasi</span>
-                        <button class="copy-btn" type="button">Salin</button>
+                        <span>migrations/</span>
+                        <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                     </div>
 <pre><code>UseModule('database');
-DatabaseConnect(['driver' =&gt; 'sqlite', 'database' =&gt; __DIR__ . '/storage/app.sqlite']);
+DatabaseConnect(['driver' =&gt; Env('DB_DRIVER', 'sqlite'), 'database' =&gt; Env('DB_DATABASE', 'storage/app.sqlite')]);
 
 $migrations = [
     '001_create_posts' =&gt; [
@@ -452,16 +572,16 @@ $migrations = [
     ],
 ];
 
-$result = DatabaseMigrate($migrations);         // ['batch' =&gt; 1, 'applied' =&gt; ['001_create_posts']]
-$status = DatabaseMigrationStatus($migrations); // ['migration', 'status', 'batch', 'ran_at']
-DatabaseMigrateRollback($migrations, 1);        // Rollback batch terakhir</code></pre>
+$result = DatabaseMigrate($migrations);
+$status = DatabaseMigrationStatus($migrations);
+DatabaseMigrateRollback($migrations, 1);</code></pre>
                 </div>
 
                 <div class="table-wrap">
                     <table>
                         <thead>
                             <tr>
-                                <th>Tipe</th>
+                                <th>Type</th>
                                 <th>SQLite</th>
                                 <th>MySQL</th>
                             </tr>
@@ -479,18 +599,15 @@ DatabaseMigrateRollback($migrations, 1);        // Rollback batch terakhir</code
             </section>
 
             <section id="extensions" class="doc-section">
-                <h2>Ekstensi Komunitas (<code>denova-module.json</code>)</h2>
-                <p>
-                    Sejak <code>v0.3.0</code>, <code>ModuleManager</code> memprioritaskan <code>denova-module.json</code>
-                    di atas <code>module.json</code> (tetap kompatibel mundur). Mendukung custom <code>entry</code> yang
-                    divalidasi terhadap path traversal, pengecekan versi minimum <code>denova</code>, dan pemuatan
-                    dependensi <code>requires</code> otomatis dengan deteksi <em>circular dependency</em>.
+                <h2 data-i18n="extTitle">Ekstensi Komunitas (denova-module.json)</h2>
+                <p data-i18n="extLead">
+                    ModuleManager memprioritaskan denova-module.json di atas module.json dengan validasi anti path traversal, pengecekan versi minimum, dan auto-load dependensi requires.
                 </p>
 
                 <div class="code-block" data-lang="bash">
                     <div class="code-header">
-                        <span>Scaffolding ekstensi baru</span>
-                        <button class="copy-btn" type="button">Salin</button>
+                        <span>CLI</span>
+                        <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                     </div>
 <pre><code>php cli/denova make:module payments --extension
 php cli/denova module:info payments</code></pre>
@@ -499,33 +616,33 @@ php cli/denova module:info payments</code></pre>
                 <div class="sandbox">
                     <div class="sandbox-controls">
                         <div class="field">
-                            <label for="ext-name">Nama Ekstensi</label>
+                            <label for="ext-name" data-i18n="extName">Nama Ekstensi</label>
                             <input id="ext-name" type="text" value="payments">
                         </div>
                         <div class="field">
-                            <label for="ext-version">Versi</label>
+                            <label for="ext-version" data-i18n="extVersion">Versi</label>
                             <input id="ext-version" type="text" value="1.0.0">
                         </div>
                         <div class="field">
-                            <label for="ext-author">Author</label>
+                            <label for="ext-author" data-i18n="extAuthor">Author</label>
                             <input id="ext-author" type="text" value="Komunitas DENOVA">
                         </div>
                         <div class="field">
-                            <label for="ext-denova">Versi DENOVA</label>
+                            <label for="ext-denova" data-i18n="extDenova">Versi DENOVA</label>
                             <input id="ext-denova" type="text" value=">=0.3.0">
                         </div>
                         <div class="field">
-                            <label for="ext-entry">Custom Entry</label>
+                            <label for="ext-entry" data-i18n="extEntry">Custom Entry</label>
                             <input id="ext-entry" type="text" value="src/bootstrap.php">
                         </div>
                         <div class="field">
-                            <label for="ext-desc">Deskripsi</label>
-                            <input id="ext-desc" type="text" value="Integrasi pembayaran untuk ekosistem DENOVA.">
+                            <label for="ext-desc" data-i18n="extDesc">Deskripsi</label>
+                            <input id="ext-desc" type="text" value="Payment integration for DENOVA.">
                         </div>
                     </div>
 
                     <div class="field" style="margin-bottom: 0.9rem;">
-                        <label>Dependensi (<code>requires</code>)</label>
+                        <label data-i18n="extRequires">Dependensi (requires)</label>
                         <div class="check-row">
                             <label><input type="checkbox" name="ext-req" value="database" checked> database</label>
                             <label><input type="checkbox" name="ext-req" value="validation" checked> validation</label>
@@ -541,7 +658,7 @@ php cli/denova module:info payments</code></pre>
                     <div class="code-block" style="margin: 0;">
                         <div class="code-header">
                             <span id="ext-path-label">modules/payments/denova-module.json</span>
-                            <button class="copy-btn" type="button">Salin</button>
+                            <button class="copy-btn" type="button" data-i18n="copy">Salin</button>
                         </div>
                         <pre><code id="ext-json-out"></code></pre>
                     </div>
@@ -549,63 +666,68 @@ php cli/denova module:info payments</code></pre>
             </section>
 
             <section id="api" class="doc-section">
-                <h2>Referensi API Publik</h2>
-                <p>Fungsi inti yang tersedia langsung setelah memuat <code>denova.php</code>.</p>
+                <h2 data-i18n="apiTitle">Referensi API Publik</h2>
+                <p data-i18n="apiLead">Fungsi inti yang tersedia langsung setelah memuat denova.php.</p>
                 <div id="api-list" class="api-list"></div>
             </section>
 
             <section id="cli" class="doc-section">
-                <h2>Perintah CLI</h2>
+                <h2 data-i18n="cliTitle">Perintah CLI</h2>
                 <div class="table-wrap">
                     <table>
                         <thead>
                             <tr>
-                                <th>Perintah</th>
-                                <th>Deskripsi</th>
+                                <th data-i18n="cliColCmd">Perintah</th>
+                                <th data-i18n="cliColDesc">Deskripsi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td><code>php cli/denova create &lt;name&gt;</code></td><td>Membuat kerangka proyek DENOVA baru</td></tr>
-                            <tr><td><code>php cli/denova serve [host:port]</code></td><td>Menjalankan development server bawaan PHP</td></tr>
-                            <tr><td><code>php cli/denova make:page &lt;name&gt;</code></td><td>Membuat template halaman baru di <code>pages/</code></td></tr>
-                            <tr><td><code>php cli/denova make:controller &lt;Name&gt;</code></td><td>Membuat controller baru di <code>controllers/</code></td></tr>
-                            <tr><td><code>php cli/denova make:module &lt;name&gt; [--extension]</code></td><td>Membuat modul (<code>module.json</code>) atau ekstensi (<code>denova-module.json</code>)</td></tr>
-                            <tr><td><code>php cli/denova make:migration &lt;name&gt;</code></td><td>Membuat file migrasi schema baru di <code>migrations/</code></td></tr>
-                            <tr><td><code>php cli/denova make:auth</code></td><td>Membuat template halaman <code>login</code>, <code>register</code>, dan <code>account</code></td></tr>
-                            <tr><td><code>php cli/denova migrate [--db=] [--dir=]</code></td><td>Menjalankan migrasi pending (default <code>storage/app.sqlite</code>)</td></tr>
-                            <tr><td><code>php cli/denova migrate:rollback [--steps=1]</code></td><td>Membatalkan batch migrasi terbaru</td></tr>
-                            <tr><td><code>php cli/denova migrate:status [--db=] [--dir=]</code></td><td>Menampilkan status migrasi (<code>ran</code> / <code>pending</code>)</td></tr>
-                            <tr><td><code>php cli/denova module:list</code></td><td>Menampilkan daftar seluruh modul dan ekstensi yang tersedia</td></tr>
-                            <tr><td><code>php cli/denova module:info &lt;name&gt;</code></td><td>Menampilkan detail manifest, entry point, dan dependensi modul</td></tr>
+                            <tr><td><code>php cli/denova create &lt;name&gt;</code></td><td>Scaffold a new DENOVA project</td></tr>
+                            <tr><td><code>php cli/denova serve [host:port]</code></td><td>Start PHP built-in development server</td></tr>
+                            <tr><td><code>php cli/denova make:page &lt;name&gt;</code></td><td>Create page template in <code>pages/</code></td></tr>
+                            <tr><td><code>php cli/denova make:controller &lt;Name&gt;</code></td><td>Create controller in <code>controllers/</code></td></tr>
+                            <tr><td><code>php cli/denova make:module &lt;name&gt; [--extension]</code></td><td>Create module or extension (<code>denova-module.json</code>)</td></tr>
+                            <tr><td><code>php cli/denova make:migration &lt;name&gt;</code></td><td>Create schema migration file in <code>migrations/</code></td></tr>
+                            <tr><td><code>php cli/denova make:auth</code></td><td>Generate <code>login</code>, <code>register</code>, and <code>account</code> templates</td></tr>
+                            <tr><td><code>php cli/denova migrate [--db=] [--dir=]</code></td><td>Run pending migrations</td></tr>
+                            <tr><td><code>php cli/denova migrate:rollback [--steps=1]</code></td><td>Roll back latest migration batch(es)</td></tr>
+                            <tr><td><code>php cli/denova migrate:status [--db=] [--dir=]</code></td><td>Show migration status (<code>ran</code> / <code>pending</code>)</td></tr>
+                            <tr><td><code>php cli/denova module:list</code></td><td>List available modules and extensions</td></tr>
+                            <tr><td><code>php cli/denova module:info &lt;name&gt;</code></td><td>Inspect manifest details and dependencies</td></tr>
                         </tbody>
                     </table>
                 </div>
             </section>
 
             <section id="examples" class="doc-section">
-                <h2>Contoh Aplikasi</h2>
+                <h2 data-i18n="examplesTitle">Contoh Aplikasi</h2>
                 <div class="example-pair">
                     <article class="example-item">
+                        <h3><code>examples/blog</code> <span class="version-tag">v0.4.0</span></h3>
+                        <p data-i18n="exBlogDesc">Showcase Blog mini lengkap menggabungkan .env, CreateGroup(), Controller Binding, DatabaseMigrate(), leftJoin()/groupBy()/having(), Auth, dan ekstensi slugger.</p>
+                    </article>
+                    <article class="example-item">
                         <h3><code>examples/basic</code></h3>
-                        <p>Demo aplikasi web lengkap dengan CRUD Notes berbasis SQLite, registrasi &amp; login aman, upload file dengan inspeksi MIME asli via <code>finfo</code>, proteksi CSRF, dan flash alert.</p>
+                        <p data-i18n="exBasicDesc">Demo aplikasi web lengkap dengan CRUD Notes berbasis SQLite, registrasi &amp; login aman, upload file dengan inspeksi MIME asli via finfo, proteksi CSRF, dan flash alert.</p>
                     </article>
                     <article class="example-item">
                         <h3><code>examples/rest-api</code></h3>
-                        <p>REST API JSON murni untuk Tasks menggunakan <code>DatabaseSchemaCreate()</code> dan <code>DatabaseQuery()-&gt;paginate()</code>, caching, validasi, security headers, CORS, dan rate limiting.</p>
+                        <p data-i18n="exRestDesc">REST API JSON murni untuk Tasks menggunakan DatabaseSchemaCreate() dan DatabaseQuery()-&gt;paginate(), caching, validasi, security headers, CORS, dan rate limiting.</p>
                     </article>
                     <article class="example-item">
                         <h3><code>examples/extension-demo</code></h3>
-                        <p>Contoh ekstensi komunitas <code>slugger</code> dengan <code>denova-module.json</code>, custom entry <code>src/bootstrap.php</code>, dan helper <code>SluggerMake()</code>.</p>
+                        <p data-i18n="exExtDesc">Contoh ekstensi komunitas slugger dengan denova-module.json, custom entry src/bootstrap.php, dan helper SluggerMake().</p>
                     </article>
                 </div>
             </section>
 
             <footer class="doc-footer">
-                <p>DENOVA &middot; Lisensi <a href="https://github.com/Denmasmolano21/Denova/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a> &middot; Experimental <code>v0.3.1</code></p>
+                <p>DENOVA &middot; <span data-i18n="footerLicense">Lisensi</span> <a href="https://github.com/Denmasmolano21/Denova/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a> &middot; Experimental <code>v0.4.0</code></p>
             </footer>
         </main>
     </div>
 
+    <script src="i18n.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

@@ -3,6 +3,20 @@
 Semua perubahan penting pada proyek **DENOVA** dicatat di dokumen ini.
 Proyek mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-26 (Experimental)
+
+### Added
+- **Environment Loader (`core/Env.php`):** menambahkan `LoadEnv($path, $override = false)`, `Env($key, $default = null)`, template `.env.example`, dan auto-load `.env` pada `Application::__construct()` untuk `APP_NAME`, `APP_ENV`, `APP_DEBUG`, dan `APP_ALLOW_EXTERNAL_REDIRECTS`.
+- **Route Groups & Controller Binding:** menambahkan `CreateGroup($prefix, $middlewaresOrCallback, $callback)` (termasuk *nested groups* dan proteksi stack via `try/finally`) serta dukungan `[UserController::class, 'index']` di `Router` dan `CreateRoute()` (dengan petunjuk penggunaan di `cli/denova make:controller`).
+- **Query Builder Joins & Aggregations (`modules/database/QueryBuilder.php`):** menambahkan `join()`, `leftJoin()`, `groupBy()`, `having()`, dukungan identifier berkualifikasi `table.col`, alias `AS`, agregat aman (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`), serta akurasi `count()`/`paginate()` saat menggunakan `JOIN`/`GROUP BY`.
+- **Showcase Mini Blog (`examples/blog/`):** contoh aplikasi nyata lengkap yang menggabungkan `.env`, `DatabaseMigrate()`, Auth, CSRF, `CreateGroup()`, Controller Binding, `leftJoin()`/`groupBy()`/`having()`, dan ekstensi `slugger`.
+- **Deployment Docs & Packagist Readiness:** menambahkan PHP `8.4` dan `composer validate --strict` ke `.github/workflows/ci.yml`, melengkapi metadata `composer.json` (`homepage`, `readme`, `authors`, `support`), serta panduan deployment **Apache `.htaccess`**, **Nginx**, dan **Docker** di `docs/security.md` dan `site/`.
+- **Dokumentasi Multi-Bahasa (`site/i18n.js`):** menambahkan pemilih bahasa interaktif di situs dokumentasi (`ID` Bahasa Indonesia, `EN` English, `ES` Español, `JA` 日本語, `ZH` 中文).
+- **Automated Tests:** menambahkan `tests/modules/v040_features_test.php`.
+
+### Changed
+- Menyelaraskan `Application::VERSION` dan `modules/database/module.json` ke `0.4.0`.
+
 ## [0.3.1] - 2026-12-26 (Experimental)
 
 ### Added

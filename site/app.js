@@ -1,65 +1,100 @@
-const LIFECYCLE_STAGES = {
-    start: {
-        title: 'OnWebStart(callable $callback)',
-        desc: 'Dijalankan pertama kali saat aplikasi dimulai. Gunakan untuk inisialisasi koneksi database (DatabaseConnect), menjalankan migrasi schema, atau konfigurasi modul seperti CacheConfigure() dan EmailConfigure().'
-    },
-    ready: {
-        title: 'OnWebReady(callable $callback)',
-        desc: 'Dijalankan setelah seluruh setup awal selesai dan sebelum request mulai diproses. Cocok untuk logging kesiapan atau pendaftaran state runtime.'
-    },
-    request: {
-        title: 'OnRequest(callable $callback)',
-        desc: 'Dipanggil pada setiap request masuk dengan parameter Denova\\Core\\Request. Berguna untuk audit, header kustom, atau pencatatan awal.'
-    },
-    route: {
-        title: 'CreateRoute(...) & UseMiddleware(...)',
-        desc: 'Router mencocokkan metode HTTP dan parameter dinamis (misalnya /tasks/{id}). Middleware global dan route berjalan secara berurutan sebelum handler utama dieksekusi.'
-    },
-    notfound: {
-        title: 'OnRouteNotFound(callable $callback)',
-        desc: 'Dipicu ketika tidak ada route yang cocok (404). Pada aplikasi web tampilkan halaman not_found, pada REST API kembalikan ApiError(..., 404).'
-    },
-    error: {
-        title: 'OnError(callable $callback)',
-        desc: 'Menangani HttpException maupun exception tak terduga. Detail stack trace otomatis disembunyikan ketika app.debug = false agar aman di produksi.'
-    },
-    shutdown: {
-        title: 'OnWebShutdown(callable $callback)',
-        desc: 'Dijalankan terakhir setelah response selesai dikirim. Ideal untuk cleanup atau flushing metrik/log akhir.'
-    }
-};
-
 const MODULES = [
-    { name: 'database', ver: '0.3.0', cat: 'data', desc: 'PDO SQLite/MySQL dengan prepared statements, fluent query builder, dan migrasi schema batch.', fns: 'DatabaseConnect, DatabaseQuery, DatabaseSchemaCreate, DatabaseMigrate, DatabaseMigrateRollback, DatabaseTransaction' },
-    { name: 'ui', ver: '0.1.0', cat: 'data', desc: 'Rendering alert flash, komponen PHP modular, dan penyusunan atribut HTML bebas XSS.', fns: 'RenderAlerts, RenderComponent, HtmlAttrs' },
-    { name: 'validation', ver: '0.1.0', cat: 'security', desc: 'Validasi input server-side deklaratif dengan sanitasi tipe otomatis.', fns: 'Validate (required, string, integer, email, url, min, max, in, regex)' },
-    { name: 'session', ver: '0.1.0', cat: 'security', desc: 'Manajemen session PHP dengan default cookie aman (HttpOnly, SameSite=Lax, strict mode).', fns: 'SessionStart, SessionSet, SessionGet, SessionFlash, SessionRegenerate, SessionDestroy' },
-    { name: 'authentication', ver: '0.1.0', cat: 'security', desc: 'Registrasi, login, logout, hashing password_hash/password_verify, rotasi session, dan middleware proteksi.', fns: 'AuthEnsureTable, AuthRegister, AuthAttempt, AuthCheck, AuthUser, AuthLogout, AuthRequireMiddleware' },
-    { name: 'upload', ver: '0.1.0', cat: 'security', desc: 'Upload aman dengan validasi MIME asli (finfo), allowlist ekstensi, batas ukuran, dan nama file acak.', fns: 'UploadConfigure, UploadValidate, UploadStore, UploadDelete' },
-    { name: 'middleware', ver: '0.2.0', cat: 'security', desc: 'Preset middleware keamanan, pencatatan durasi request, CSRF, dan validasi Content-Type JSON.', fns: 'SecurityHeadersMiddleware, RequestLoggerMiddleware, CsrfMiddleware, RequireJsonMiddleware' },
-    { name: 'cache', ver: '0.1.1', cat: 'api', desc: 'Cache driver file/memory JSON-safe (tanpa serialize) dengan TTL dan hash SHA-256.', fns: 'CacheConfigure, CacheSet, CacheGet, CacheHas, CacheDelete, CacheRemember, CacheClear' },
-    { name: 'api', ver: '0.1.1', cat: 'api', desc: 'Helper JSON REST API konsisten, paginasi, middleware CORS, dan rate limiting.', fns: 'ApiSuccess, ApiError, ApiPaginate, ApiCorsMiddleware, ApiRateLimitMiddleware' },
-    { name: 'email', ver: '0.1.1', cat: 'api', desc: 'Pengiriman email driver log/mail dengan pencegahan CRLF header injection.', fns: 'EmailConfigure, SendEmail' },
-    { name: 'notification', ver: '0.2.0', cat: 'api', desc: 'Notifikasi multi-channel (in_app, log, email) dengan pelacakan status baca.', fns: 'NotificationConfigure, Notify, GetNotifications, MarkNotificationRead, NotificationCount, ClearNotifications' }
+    { name: 'database', ver: '0.4.0', cat: 'data', fns: 'DatabaseConnect, DatabaseQuery (join, leftJoin, groupBy, having), DatabaseSchemaCreate, DatabaseMigrate, DatabaseMigrateRollback' },
+    { name: 'ui', ver: '0.1.0', cat: 'data', fns: 'RenderAlerts, RenderComponent, HtmlAttrs' },
+    { name: 'validation', ver: '0.1.0', cat: 'security', fns: 'Validate (required, string, integer, email, url, min, max, in, regex)' },
+    { name: 'session', ver: '0.1.0', cat: 'security', fns: 'SessionStart, SessionSet, SessionGet, SessionFlash, SessionRegenerate, SessionDestroy' },
+    { name: 'authentication', ver: '0.1.0', cat: 'security', fns: 'AuthEnsureTable, AuthRegister, AuthAttempt, AuthCheck, AuthUser, AuthLogout, AuthRequireMiddleware' },
+    { name: 'upload', ver: '0.1.0', cat: 'security', fns: 'UploadConfigure, UploadValidate, UploadStore, UploadDelete' },
+    { name: 'middleware', ver: '0.2.0', cat: 'security', fns: 'SecurityHeadersMiddleware, RequestLoggerMiddleware, CsrfMiddleware, RequireJsonMiddleware' },
+    { name: 'cache', ver: '0.1.1', cat: 'api', fns: 'CacheConfigure, CacheSet, CacheGet, CacheHas, CacheDelete, CacheRemember, CacheClear' },
+    { name: 'api', ver: '0.1.1', cat: 'api', fns: 'ApiSuccess, ApiError, ApiPaginate, ApiCorsMiddleware, ApiRateLimitMiddleware' },
+    { name: 'email', ver: '0.1.1', cat: 'api', fns: 'EmailConfigure, SendEmail' },
+    { name: 'notification', ver: '0.2.0', cat: 'api', fns: 'NotificationConfigure, Notify, GetNotifications, MarkNotificationRead, NotificationCount, ClearNotifications' }
 ];
 
 const API_ITEMS = [
-    { group: 'Core & Konfigurasi', sig: 'DenovaConfig(string|array $key, mixed $value = null): mixed', desc: 'Membaca, mengubah (dot notation), atau menggabungkan konfigurasi aplikasi aktif.' },
-    { group: 'Core & Konfigurasi', sig: 'UseModule(string $nameOrPath): array', desc: 'Memuat modul berdasarkan nama (mendukung denova-module.json dan module.json) atau path eksplisit.' },
-    { group: 'Routing', sig: 'CreateRoute(string $method, string $path, callable $handler, array $middlewares = []): void', desc: 'Mendaftarkan route HTTP dengan parameter dinamis seperti /tasks/{id}.' },
-    { group: 'Routing', sig: 'UseMiddleware(callable $middleware): void', desc: 'Menambahkan middleware global yang dijalankan pada setiap route yang cocok.' },
-    { group: 'Database (v0.3.0)', sig: 'DatabaseQuery(string $table, string $connection = "default"): DenovaQueryBuilder', desc: 'Memulai query builder fluent 100% berparameter (where, whereIn, orderBy, limit, paginate, insert, update, delete).' },
-    { group: 'Database (v0.3.0)', sig: 'DatabaseSchemaCreate(string $table, array $columns, string $connection = "default"): void', desc: 'Membuat tabel dengan definisi kolom portabel SQLite dan MySQL.' },
-    { group: 'Database (v0.3.0)', sig: 'DatabaseMigrate(string|array $source, string $connection = "default"): array', desc: 'Menjalankan migrasi pending dalam batch baru dan mencatatnya di tabel denova_migrations.' },
-    { group: 'Database (v0.3.0)', sig: 'DatabaseMigrateRollback(string|array $source, int $steps = 1, string $connection = "default"): array', desc: 'Membatalkan batch migrasi terbaru secara terbalik menggunakan handler down().' },
-    { group: 'View & Response', sig: 'ShowPage(string $page, array $data = [], int $status = 200, ?string $layout = null): Response', desc: 'Merender template halaman PHP di dalam layout tanpa risiko path traversal.' },
-    { group: 'View & Response', sig: 'JsonResponse(mixed $data, int $status = 200, array $headers = []): Response', desc: 'Mengembalikan response JSON UTF-8 yang konsisten.' },
-    { group: 'View & Response', sig: 'Redirect(string $url, int $status = 302, bool $allowExternal = false): Response', desc: 'Redirect aman yang memblokir open redirect eksternal dan injeksi CRLF secara default.' },
-    { group: 'Keamanan', sig: 'Escape(mixed $value): string', desc: 'Escaping HTML aman (ENT_QUOTES | ENT_SUBSTITUTE, UTF-8) untuk mencegah XSS.' },
-    { group: 'Keamanan', sig: 'CsrfToken(): string / CsrfField(): string / VerifyCsrf(?string $token): bool', desc: 'Pembuatan dan verifikasi token CSRF acak kriptografis menggunakan hash_equals().' },
-    { group: 'Runtime', sig: 'DenovaLog(string $message, string $level = "INFO", array $context = []): void', desc: 'Mencatat log terstruktur UTC (DEBUG, INFO, WARNING, ERROR).' },
-    { group: 'Runtime', sig: 'RunWeb(?Request $request = null): Response', desc: 'Menjalankan lifecycle penuh aplikasi dan mengirim HTTP response.' }
+    { id: 'env', group: 'Environment (v0.4.0)', sig: 'LoadEnv(string $path, bool $override = false): array / Env(string $key, mixed $default = null): mixed' },
+    { id: 'config', group: 'Core & Config', sig: 'DenovaConfig(string|array $key, mixed $value = null): mixed' },
+    { id: 'module', group: 'Core & Config', sig: 'UseModule(string $nameOrPath): array' },
+    { id: 'route', group: 'Routing (v0.4.0)', sig: 'CreateRoute(string $method, string $path, callable|array $handler, array $middlewares = []): void' },
+    { id: 'group', group: 'Routing (v0.4.0)', sig: 'CreateGroup(string $prefix, array|callable $middlewaresOrCallback, ?callable $callback = null): void' },
+    { id: 'middleware', group: 'Routing', sig: 'UseMiddleware(callable $middleware): void' },
+    { id: 'qb', group: 'Database (v0.4.0)', sig: 'DatabaseQuery(string $table, string $connection = "default"): DenovaQueryBuilder' },
+    { id: 'schema', group: 'Database', sig: 'DatabaseSchemaCreate(string $table, array $columns, string $connection = "default"): void' },
+    { id: 'migrate', group: 'Database', sig: 'DatabaseMigrate(string|array $source, string $connection = "default"): array' },
+    { id: 'rollback', group: 'Database', sig: 'DatabaseMigrateRollback(string|array $source, int $steps = 1, string $connection = "default"): array' },
+    { id: 'page', group: 'View & Response', sig: 'ShowPage(string $page, array $data = [], int $status = 200, ?string $layout = null): Response' },
+    { id: 'json', group: 'View & Response', sig: 'JsonResponse(mixed $data, int $status = 200, array $headers = []): Response' },
+    { id: 'redirect', group: 'View & Response', sig: 'Redirect(string $url, int $status = 302, bool $allowExternal = false): Response' },
+    { id: 'escape', group: 'Security', sig: 'Escape(mixed $value): string' },
+    { id: 'csrf', group: 'Security', sig: 'CsrfToken(): string / CsrfField(): string / VerifyCsrf(?string $token): bool' },
+    { id: 'log', group: 'Runtime', sig: 'DenovaLog(string $message, string $level = "INFO", array $context = []): void' },
+    { id: 'run', group: 'Runtime', sig: 'RunWeb(?Request $request = null): Response' }
 ];
+
+const I18N = window.DENOVA_I18N || {};
+const SUPPORTED_LANGS = ['id', 'en', 'es', 'ja', 'zh'];
+
+function detectInitialLang() {
+    const saved = localStorage.getItem('denova-lang');
+    if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+    const browser = (navigator.language || 'id').toLowerCase().slice(0, 2);
+    if (SUPPORTED_LANGS.includes(browser)) return browser;
+    return 'en';
+}
+
+let currentLang = detectInitialLang();
+let activeStage = 'start';
+let activeCat = 'all';
+
+function t(key) {
+    return I18N[currentLang]?.[key] ?? I18N.en?.[key] ?? I18N.id?.[key] ?? key;
+}
+
+function getStageInfo(key) {
+    return I18N[currentLang]?.stages?.[key] ?? I18N.en?.stages?.[key] ?? I18N.id?.stages?.[key];
+}
+
+function getModuleDesc(name) {
+    return I18N[currentLang]?.modulesDesc?.[name] ?? I18N.en?.modulesDesc?.[name] ?? I18N.id?.modulesDesc?.[name] ?? '';
+}
+
+function getApiDesc(id) {
+    return I18N[currentLang]?.apiDesc?.[id] ?? I18N.en?.apiDesc?.[id] ?? I18N.id?.apiDesc?.[id] ?? '';
+}
+
+function applyLanguage(lang) {
+    currentLang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+    localStorage.setItem('denova-lang', currentLang);
+    htmlEl.setAttribute('lang', currentLang);
+    document.title = t('metaTitle');
+
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.setAttribute('content', t('metaDesc'));
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+        el.setAttribute('title', t(el.dataset.i18nTitle));
+    });
+
+    if (langSelect) langSelect.value = currentLang;
+
+    renderStage(activeStage);
+    const q = searchInput ? searchInput.value : '';
+    const modCount = renderModules(q);
+    const apiCount = renderApi(q);
+    updateSearchBanner(q, modCount, apiCount);
+    updateQueryBuilder();
+    updateExtensionManifest();
+}
 
 // Theme toggle
 const htmlEl = document.documentElement;
@@ -73,6 +108,11 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
     htmlEl.setAttribute('data-theme', next);
     localStorage.setItem('denova-theme', next);
 });
+
+const langSelect = document.getElementById('lang-select');
+if (langSelect) {
+    langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
+}
 
 // Mobile sidebar toggle
 const sidebar = document.getElementById('sidebar');
@@ -102,22 +142,22 @@ document.addEventListener('click', async (event) => {
     const code = btn.closest('.code-block')?.querySelector('code')?.textContent ?? '';
     try {
         await navigator.clipboard.writeText(code);
-        const prev = btn.textContent;
-        btn.textContent = 'Tersalin';
+        btn.textContent = t('copied');
         btn.classList.add('copied');
         setTimeout(() => {
-            btn.textContent = prev;
+            btn.textContent = t('copy');
             btn.classList.remove('copied');
         }, 1400);
     } catch {
-        btn.textContent = 'Gagal';
+        btn.textContent = t('copyFailed');
     }
 });
 
 // Lifecycle stage switcher
 const stageDetail = document.getElementById('stage-detail');
 function renderStage(key) {
-    const info = LIFECYCLE_STAGES[key];
+    activeStage = key;
+    const info = getStageInfo(key);
     if (!info) return;
     stageDetail.innerHTML = `<h3>${escapeHtml(info.title)}</h3><p>${escapeHtml(info.desc)}</p>`;
 }
@@ -128,12 +168,10 @@ document.querySelectorAll('.stage-btn').forEach((btn) => {
         renderStage(btn.dataset.stage);
     });
 });
-renderStage('start');
 
 // Render modules & API
 const modulesGrid = document.getElementById('modules-grid');
 const apiList = document.getElementById('api-list');
-let activeCat = 'all';
 
 function escapeHtml(str) {
     return String(str)
@@ -146,8 +184,9 @@ function escapeHtml(str) {
 function renderModules(query = '') {
     const q = query.trim().toLowerCase();
     const filtered = MODULES.filter((m) => {
+        const desc = getModuleDesc(m.name);
         const matchCat = activeCat === 'all' || m.cat === activeCat;
-        const matchQuery = q === '' || `${m.name} ${m.desc} ${m.fns}`.toLowerCase().includes(q);
+        const matchQuery = q === '' || `${m.name} ${desc} ${m.fns}`.toLowerCase().includes(q);
         return matchCat && matchQuery;
     });
 
@@ -158,11 +197,11 @@ function renderModules(query = '') {
                     <span class="module-name">${escapeHtml(m.name)}</span>
                     <span class="module-ver">v${escapeHtml(m.ver)}</span>
                 </div>
-                <p class="module-desc">${escapeHtml(m.desc)}</p>
+                <p class="module-desc">${escapeHtml(getModuleDesc(m.name))}</p>
                 <div class="module-fns">${escapeHtml(m.fns)}</div>
             </article>
         `).join('')
-        : '<p class="module-desc">Tidak ada modul yang cocok dengan pencarian Anda.</p>';
+        : `<p class="module-desc">${escapeHtml(t('noModuleMatch'))}</p>`;
 
     return filtered.length;
 }
@@ -170,7 +209,8 @@ function renderModules(query = '') {
 function renderApi(query = '') {
     const q = query.trim().toLowerCase();
     const filtered = API_ITEMS.filter((item) => {
-        return q === '' || `${item.group} ${item.sig} ${item.desc}`.toLowerCase().includes(q);
+        const desc = getApiDesc(item.id);
+        return q === '' || `${item.group} ${item.sig} ${desc}`.toLowerCase().includes(q);
     });
 
     apiList.innerHTML = filtered.length
@@ -178,10 +218,10 @@ function renderApi(query = '') {
             <article class="api-row">
                 <div class="api-group">${escapeHtml(item.group)}</div>
                 <div class="api-sig">${escapeHtml(item.sig)}</div>
-                <p class="api-desc">${escapeHtml(item.desc)}</p>
+                <p class="api-desc">${escapeHtml(getApiDesc(item.id))}</p>
             </article>
         `).join('')
-        : '<p class="module-desc">Tidak ada fungsi API yang cocok dengan pencarian Anda.</p>';
+        : `<p class="module-desc">${escapeHtml(t('noApiMatch'))}</p>`;
 
     return filtered.length;
 }
@@ -199,16 +239,23 @@ document.querySelectorAll('.filter-btn').forEach((btn) => {
 const searchInput = document.getElementById('doc-search');
 const searchBanner = document.getElementById('search-results-banner');
 
+function updateSearchBanner(q, modCount, apiCount) {
+    if (q.trim() === '') {
+        searchBanner.classList.add('hidden');
+    } else {
+        searchBanner.textContent = t('searchBanner')
+            .replace('{mods}', String(modCount))
+            .replace('{apis}', String(apiCount))
+            .replace('{q}', q.trim());
+        searchBanner.classList.remove('hidden');
+    }
+}
+
 searchInput.addEventListener('input', () => {
     const q = searchInput.value;
     const modCount = renderModules(q);
     const apiCount = renderApi(q);
-    if (q.trim() === '') {
-        searchBanner.classList.add('hidden');
-    } else {
-        searchBanner.textContent = `Menampilkan ${modCount} modul dan ${apiCount} entri API untuk "${q.trim()}".`;
-        searchBanner.classList.remove('hidden');
-    }
+    updateSearchBanner(q, modCount, apiCount);
 });
 
 document.addEventListener('keydown', (e) => {
@@ -223,11 +270,10 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-renderModules();
-renderApi();
-
-// Interactive Query Builder preview
+// Interactive Query Builder preview (supports table.col and AS aliases)
 const identRe = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+const qualifiedRe = /^[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)?$/;
+const selectExprRe = /^(?:\*|[a-zA-Z_][a-zA-Z0-9_]*\.\*|[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)?(?:\s+AS\s+[a-zA-Z_][a-zA-Z0-9_]*)?)$/i;
 const qbIds = ['qb-table', 'qb-select', 'qb-where-col', 'qb-where-op', 'qb-where-val', 'qb-order-col', 'qb-order-dir', 'qb-limit'];
 const qbPhpOut = document.getElementById('qb-php-out');
 const qbSqlOut = document.getElementById('qb-sql-out');
@@ -244,28 +290,32 @@ function updateQueryBuilder() {
     const limitVal = parseInt(document.getElementById('qb-limit').value, 10);
 
     const errors = [];
-    if (!identRe.test(table)) errors.push(`Nama tabel tidak aman: "${table}"`);
+    if (!identRe.test(table)) errors.push(`table "${table}"`);
 
     const cols = rawCols === '' ? ['*'] : rawCols.split(',').map((c) => c.trim()).filter(Boolean);
     cols.forEach((c) => {
-        if (c !== '*' && !identRe.test(c)) errors.push(`Nama kolom SELECT tidak aman: "${c}"`);
+        if (!selectExprRe.test(c)) errors.push(`SELECT "${c}"`);
     });
-    if (whereCol !== '' && !identRe.test(whereCol)) errors.push(`Nama kolom WHERE tidak aman: "${whereCol}"`);
-    if (orderCol !== '' && !identRe.test(orderCol)) errors.push(`Nama kolom ORDER BY tidak aman: "${orderCol}"`);
+    if (whereCol !== '' && !qualifiedRe.test(whereCol)) errors.push(`WHERE "${whereCol}"`);
+    if (orderCol !== '' && !qualifiedRe.test(orderCol)) errors.push(`ORDER BY "${orderCol}"`);
 
     if (errors.length > 0) {
-        qbError.textContent = 'DatabaseAssertIdentifier() menolak input — ' + errors.join('; ');
+        qbError.textContent = t('qbErrPrefix') + errors.join(', ');
         qbError.classList.remove('hidden');
         qbPhpOut.textContent = '// InvalidArgumentException: Unsafe SQL identifier';
-        qbSqlOut.textContent = '-- Query diblokir sebelum dieksekusi';
+        qbSqlOut.textContent = t('qbBlocked');
         return;
     }
 
     qbError.classList.add('hidden');
     const safeLimit = Number.isFinite(limitVal) && limitVal >= 0 ? limitVal : null;
+    const hasJoin = table === 'posts' && cols.some((c) => c.toLowerCase().startsWith('users.'));
     const phpLines = [`$rows = DatabaseQuery('${table}')`];
     if (!(cols.length === 1 && cols[0] === '*')) {
         phpLines.push(`    ->select(${cols.map((c) => `'${c}'`).join(', ')})`);
+    }
+    if (hasJoin) {
+        phpLines.push("    ->leftJoin('users', 'posts.author_id', '=', 'users.id')");
     }
     if (whereCol !== '') {
         const escapedVal = whereVal.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
@@ -283,6 +333,9 @@ function updateQueryBuilder() {
     qbPhpOut.textContent = phpLines.join('\n');
 
     let sql = `SELECT ${cols.join(', ')} FROM ${table}`;
+    if (hasJoin) {
+        sql += ' LEFT JOIN users ON posts.author_id = users.id';
+    }
     const params = {};
     if (whereCol !== '') {
         sql += ` WHERE ${whereCol} ${whereOp} :qb_1`;
@@ -301,7 +354,6 @@ qbIds.forEach((id) => {
     document.getElementById(id).addEventListener('input', updateQueryBuilder);
     document.getElementById(id).addEventListener('change', updateQueryBuilder);
 });
-updateQueryBuilder();
 
 // Interactive denova-module.json manifest builder
 const extNameRe = /^[a-z0-9_-]+$/;
@@ -321,18 +373,18 @@ function updateExtensionManifest() {
 
     const errors = [];
     if (!extNameRe.test(name)) {
-        errors.push(`Nama ekstensi tidak valid: "${name}" (gunakan huruf kecil, angka, -, _).`);
+        errors.push(`Invalid extension name: "${name}"`);
     }
     if (entry !== '' && (entry.startsWith('/') || /^[a-zA-Z]:/.test(entry) || entry.includes('..'))) {
-        errors.push(`Path entry "${entry}" ditolak karena berisiko path traversal.`);
+        errors.push(`Unsafe entry path: "${entry}"`);
     }
 
     extPathLabel.textContent = `modules/${extNameRe.test(name) ? name : 'your-ext'}/denova-module.json`;
 
     if (errors.length > 0) {
-        extError.textContent = 'Validasi manifest gagal — ' + errors.join(' ');
+        extError.textContent = errors.join(' | ');
         extError.classList.remove('hidden');
-        extJsonOut.textContent = '// Perbaiki field di atas untuk menghasilkan manifest valid.';
+        extJsonOut.textContent = '// Fix invalid fields above to generate manifest.';
         return;
     }
 
@@ -358,7 +410,6 @@ extIds.forEach((id) => {
 document.querySelectorAll('input[name="ext-req"]').forEach((el) => {
     el.addEventListener('change', updateExtensionManifest);
 });
-updateExtensionManifest();
 
 // Installation method tabs
 document.querySelectorAll('.install-tab').forEach((tab) => {
@@ -371,3 +422,18 @@ document.querySelectorAll('.install-tab').forEach((tab) => {
         });
     });
 });
+
+// Deployment tabs
+document.querySelectorAll('.deploy-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+        const target = tab.dataset.deploy;
+        document.querySelectorAll('.deploy-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.deploy-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.dataset.deployPanel !== target);
+        });
+    });
+});
+
+// Initialize language & dynamic views
+applyLanguage(currentLang);

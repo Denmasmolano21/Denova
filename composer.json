@@ -3,6 +3,19 @@
     "description": "Build the Web, Your Way. A lightweight, modular PHP web development ecosystem inspired by simple function-based APIs.",
     "type": "library",
     "license": "MIT",
+    "homepage": "https://denmasmolano21.github.io/Denova/",
+    "readme": "README.md",
+    "authors": [
+        {
+            "name": "Denmasmolano21",
+            "homepage": "https://github.com/Denmasmolano21"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Denmasmolano21/Denova/issues",
+        "source": "https://github.com/Denmasmolano21/Denova",
+        "docs": "https://denmasmolano21.github.io/Denova/"
+    },
     "keywords": [
         "denova",
         "php",

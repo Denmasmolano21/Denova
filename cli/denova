@@ -244,7 +244,10 @@ switch ($command) {
 
         PHP;
         file_put_contents($file, $controllerCode);
+        $routeSlug = strtolower((string) preg_replace('/Controller$/', '', $className)) . 's';
         echo "Controller dibuat: {$file}" . PHP_EOL;
+        echo "Daftarkan route: require_once __DIR__ . '/controllers/{$className}.php';" . PHP_EOL;
+        echo "                 CreateRoute('GET', '/{$routeSlug}', [{$className}::class, 'index']);" . PHP_EOL;
         exit(0);
 
     case 'make:auth':

@@ -1,7 +1,7 @@
 {
     "name": "database",
-    "version": "0.3.0",
-    "description": "PDO database module with parameterized CRUD, fluent query builder, and SQLite/MySQL schema migrations.",
+    "version": "0.4.0",
+    "description": "PDO database module with parameterized CRUD, fluent query builder (joins, groupBy, having), and SQLite/MySQL schema migrations.",
     "author": "DENOVA Core Team",
     "license": "MIT"
 }
