@@ -1,4 +1,4 @@
-# Referensi API DENOVA (`v0.1.0`)
+# Referensi API DENOVA (`v0.3.0`)
 
 Setiap fungsi publik DENOVA didokumentasikan dengan deskripsi, parameter, nilai balik, error yang mungkin muncul, dan contoh penggunaan.
 

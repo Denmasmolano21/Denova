@@ -1,7 +1,7 @@
 {
     "name": "database",
-    "version": "0.1.0",
-    "description": "PDO database module using parameterized queries by default (SQLite and MySQL).",
+    "version": "0.3.0",
+    "description": "PDO database module with parameterized CRUD, fluent query builder, and SQLite/MySQL schema migrations.",
     "author": "DENOVA Core Team",
     "license": "MIT"
 }

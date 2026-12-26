@@ -6,7 +6,7 @@
 
 **Build the Web, Your Way.**
 
-> **Status:** Experimental (`v0.2.0`) — konsep dan API masih dapat berubah sebelum rilis stabil `1.0.0`.
+> **Status:** Experimental (`v0.3.0`) — konsep dan API masih dapat berubah sebelum rilis stabil `1.0.0`.
 
 DENOVA adalah ekosistem pengembangan web open source berbasis PHP yang dirancang agar developer dapat membangun website menggunakan fungsi yang mudah dipanggil, sistem modul yang konsisten, callback lifecycle yang jelas, dan keamanan yang aman secara default.
 
@@ -14,16 +14,16 @@ Inspirasi utamanya adalah kesederhanaan pengalaman menggunakan fungsi siap pakai
 
 ---
 
-## Fitur v0.2.0
+## Fitur v0.3.0
 
 - **Zero runtime dependencies** — cukup `require_once "denova.php"` atau gunakan Composer PSR-4.
-- **DENOVA Core (`core/`):** `Application`, `Config`, `Router`, `Request`, `Response`, `ModuleManager`, `Logger`, `ErrorHandler`, `HttpException`, `View`.
+- **DENOVA Core (`core/`):** `Application`, `Config`, `Router`, `Request`, `Response`, `ModuleManager` (mendukung `denova-module.json` & `module.json`), `Logger`, `ErrorHandler`, `HttpException`, `View`.
 - **Functional API (`denova.php`):** `OnWebStart()`, `OnWebReady()`, `OnRequest()`, `OnRouteNotFound()`, `OnError()`, `OnWebShutdown()`, `CreateRoute()`, `ShowPage()`, `Redirect()`, `JsonResponse()`, `ShowAlert()`, `Escape()`, `CsrfField()`, `VerifyCsrf()`, `DenovaLog()`, `RunWeb()`.
 - **11 Starter Modules (`modules/`):**
   - `ui` — `RenderAlerts()`, `RenderComponent()`, `HtmlAttrs()`
   - `validation` — `Validate()` dengan aturan server-side terstruktur
   - `session` — `SessionStart()`, `SessionSet()`, `SessionGet()`, `SessionFlash()`, `SessionGetFlash()`, dll.
-  - `database` — `DatabaseConnect()`, `DatabaseGet()`, `DatabaseGetAll()`, `DatabaseInsert()`, `DatabaseUpdate()`, `DatabaseDelete()`, `DatabaseTransaction()` (100% prepared statements via PDO)
+  - `database` — CRUD berparameter (`DatabaseGet()`, `DatabaseInsert()`, dll.), **fluent Query Builder** (`DatabaseQuery()`), dan **migrasi schema portabel SQLite/MySQL** (`DatabaseSchemaCreate()`, `DatabaseMigrate()`, `DatabaseMigrateRollback()`, `DatabaseMigrationStatus()`)
   - `authentication` — `AuthEnsureTable()`, `AuthRegister()`, `AuthAttempt()`, `AuthCheck()`, `AuthUser()`, `AuthLogout()`, `AuthRequireMiddleware()` (`password_hash`/`password_verify` + rotasi session)
   - `upload` — `UploadValidate()`, `UploadStore()`, `UploadDelete()` (inspeksi MIME asli via `finfo`, allowlist ekstensi, batas ukuran, nama file acak)
   - `cache` — `CacheSet()`, `CacheGet()`, `CacheHas()`, `CacheDelete()`, `CacheRemember()`, `CacheClear()` (file/memory JSON-safe dengan TTL)
@@ -31,7 +31,8 @@ Inspirasi utamanya adalah kesederhanaan pengalaman menggunakan fungsi siap pakai
   - `email` — `EmailConfigure()`, `SendEmail()` (driver `log`/`mail` dengan proteksi CRLF header injection)
   - `middleware` — `SecurityHeadersMiddleware()`, `RequestLoggerMiddleware()`, `CsrfMiddleware()`, `RequireJsonMiddleware()`
   - `notification` — `Notify()`, `GetNotifications()`, `MarkNotificationRead()`, `NotificationCount()`, `ClearNotifications()` (`in_app`, `log`, `email`)
-- **CLI (`cli/denova`):** `create`, `serve`, `make:page`, `make:controller`, `make:module`, `make:auth`, `module:list`, `version`, `help`.
+- **CLI (`cli/denova`):** `create`, `serve`, `make:page`, `make:controller`, `make:module [--extension]`, `make:auth`, `module:list`, `module:info`, `version`, `help`.
+- **Dokumentasi Interaktif (`site/`):** halaman web pencarian cepat dengan *dark/light mode* dan **Query Builder SQL generator** siap deploy ke GitHub Pages.
 - **Example Apps:**
   - `examples/basic/` — demo lengkap Notes + Auth + Secure Upload dengan SQLite, validasi, CSRF, dan flash alerts.
   - `examples/rest-api/` — REST API JSON murni untuk Tasks dengan paginasi, caching, validasi, security headers, CORS, dan rate limiting.

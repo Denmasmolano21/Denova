@@ -3,6 +3,20 @@
 Semua perubahan penting pada proyek **DENOVA** dicatat di dokumen ini.
 Proyek mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-26 (Experimental)
+
+### Added
+- **Query Builder (`modules/database/QueryBuilder.php`):** `DatabaseQuery($table)` fluent 100% berparameter dengan `select()`, `where()`, `orWhere()`, `whereIn()`, `whereNull()`, `whereNotNull()`, `orderBy()`, `limit()`, `offset()`, `toSql()`, `get()`, `first()`, `count()`, `exists()`, `paginate()`, `insert()`, `update()`, dan `delete()` (beserta proteksi identifier, operator allowlist, dan larangan `update`/`delete` tanpa `WHERE`).
+- **Schema & Migrasi (`modules/database/Migrator.php`):** `DatabaseSchemaCreate()`, `DatabaseSchemaDrop()`, `DatabaseSchemaHasTable()`, `DatabaseMigrate()`, `DatabaseMigrateRollback()`, dan `DatabaseMigrationStatus()` untuk SQLite dan MySQL dengan pelacakan batch di tabel `denova_migrations`.
+- **Manifest Ekstensi Komunitas (`denova-module.json`):** `ModuleManager` kini memprioritaskan `denova-module.json` di atas `module.json`, mendukung custom `entry` aman (anti path traversal), pengecekan versi minimum `denova` (`>=`, `>`, `^`), auto-load dependensi `requires` dengan deteksi circular dependency, serta method `info()`.
+- **CLI Enhancements:** menambahkan perintah `module:info <name>`, badge `[ext]`/`[mod]` pada `module:list`, dan flag `--extension` pada `make:module`.
+- **Dokumentasi Web Interaktif (`site/`):** situs dokumentasi responsif dengan pencarian cepat, mode gelap/terang, diagram lifecycle interaktif, filter modul, dan sandbox Query Builder SQL live.
+- **GitHub Actions & Pages:** memperbarui `actions/checkout` ke `v7` (runtime Node.js 24) dengan `permissions: contents: read`, serta menambahkan `.github/workflows/pages.yml` untuk deployment otomatis GitHub Pages.
+- **Automated Tests:** menambahkan `tests/modules/database_extensions_test.php`.
+
+### Changed
+- Menyelaraskan `Application::VERSION` dan `modules/database/module.json` ke `0.3.0`.
+
 ## [0.2.0] - 2026-12-26 (Experimental)
 
 ### Added
