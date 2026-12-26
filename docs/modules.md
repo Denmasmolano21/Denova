@@ -30,6 +30,8 @@ Modul memperluas kemampuan DENOVA tanpa membebani `core/`.
 - `DatabaseUpdate(string $table, array $data, array $where, string $connection = 'default'): int` (menolak `$where` kosong)
 - `DatabaseDelete(string $table, array $where, string $connection = 'default'): int` (menolak `$where` kosong)
 - `DatabaseTransaction(callable $callback, string $connection = 'default'): mixed` (rollback otomatis saat error)
+- **Query Builder (`v0.3.0`):** `DatabaseQuery(string $table, string $connection = 'default'): DenovaQueryBuilder` (`select`, `where`, `orWhere`, `whereIn`, `whereNull`, `whereNotNull`, `orderBy`, `limit`, `offset`, `toSql`, `get`, `first`, `count`, `exists`, `paginate`, `insert`, `update`, `delete`).
+- **Schema & Migrasi (`v0.3.0`):** `DatabaseSchemaCreate()`, `DatabaseSchemaDrop()`, `DatabaseSchemaHasTable()`, `DatabaseMigrate()`, `DatabaseMigrateRollback()`, dan `DatabaseMigrationStatus()` (portabel SQLite & MySQL).
 
 ### 5. `authentication` (`UseModule('authentication')`)
 Membutuhkan modul `database` dan `session`.
@@ -98,3 +100,32 @@ UseModule('greeting');
 ```
 
 Jika file `module.php` mengembalikan sebuah callable (`return function (Application $app): void { ... };`), DENOVA akan memanggilnya saat modul dimuat agar modul dapat mendaftarkan callback atau middleware secara terstruktur.
+
+## Paket Ekstensi Komunitas (`denova-module.json`)
+
+Sejak `v0.3.0`, DENOVA memprioritaskan `denova-module.json` di atas `module.json` (tetap kompatibel mundur). Gunakan flag `--extension` pada CLI:
+
+```bash
+php cli/denova make:module payments --extension
+php cli/denova module:info payments
+```
+
+Contoh `denova-module.json`:
+
+```json
+{
+    "name": "payments",
+    "version": "1.0.0",
+    "description": "Integrasi pembayaran untuk DENOVA.",
+    "author": "Komunitas DENOVA",
+    "license": "MIT",
+    "denova": ">=0.3.0",
+    "entry": "src/bootstrap.php",
+    "requires": ["database", "validation"],
+    "tags": ["community", "payments"]
+}
+```
+
+- `entry` divalidasi agar tetap berada di dalam direktori modul (mencegah path traversal).
+- `denova` mendukung constraint versi minimum seperti `>=0.3.0`, `>0.2.0`, atau `^0.3.0`.
+- `requires` memuat modul dependensi secara otomatis sebelum entry point dijalankan, lengkap dengan deteksi *circular dependency*.

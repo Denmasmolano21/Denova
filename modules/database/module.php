@@ -290,3 +290,82 @@ if (!function_exists('DatabaseTransaction')) {
         }
     }
 }
+
+require_once __DIR__ . '/QueryBuilder.php';
+require_once __DIR__ . '/Migrator.php';
+
+if (!function_exists('DatabaseQuery')) {
+    /**
+     * Start a fluent, parameterized query builder for the given table.
+     */
+    function DatabaseQuery(string $table, string $connection = 'default'): DenovaQueryBuilder
+    {
+        return new DenovaQueryBuilder($table, $connection);
+    }
+}
+
+if (!function_exists('DatabaseSchemaCreate')) {
+    /**
+     * Create a table using portable SQLite/MySQL column definitions.
+     *
+     * @param array<string, string|array<string, mixed>> $columns
+     */
+    function DatabaseSchemaCreate(string $table, array $columns, string $connection = 'default'): void
+    {
+        DenovaMigrator::createTable($table, $columns, $connection);
+    }
+}
+
+if (!function_exists('DatabaseSchemaDrop')) {
+    function DatabaseSchemaDrop(string $table, string $connection = 'default'): void
+    {
+        DenovaMigrator::dropTable($table, $connection);
+    }
+}
+
+if (!function_exists('DatabaseSchemaHasTable')) {
+    function DatabaseSchemaHasTable(string $table, string $connection = 'default'): bool
+    {
+        return DenovaMigrator::hasTable($table, $connection);
+    }
+}
+
+if (!function_exists('DatabaseMigrate')) {
+    /**
+     * Run pending migrations from a directory path or associative array definition.
+     *
+     * @param string|array<string, array{up: callable, down?: callable}> $source
+     * @return array{batch: int, applied: array<int, string>}
+     */
+    function DatabaseMigrate(string|array $source, string $connection = 'default'): array
+    {
+        return DenovaMigrator::migrate($source, $connection);
+    }
+}
+
+if (!function_exists('DatabaseMigrateRollback')) {
+    /**
+     * Roll back the most recent migration batch(es).
+     *
+     * @param string|array<string, array{up: callable, down?: callable}> $source
+     * @return array{rolled_back: array<int, string>}
+     */
+    function DatabaseMigrateRollback(string|array $source, int $steps = 1, string $connection = 'default'): array
+    {
+        return DenovaMigrator::rollback($source, $steps, $connection);
+    }
+}
+
+if (!function_exists('DatabaseMigrationStatus')) {
+    /**
+     * Inspect status ('ran' or 'pending') for every defined migration.
+     *
+     * @param string|array<string, array{up: callable, down?: callable}> $source
+     * @return array<int, array{migration: string, status: string, batch: int|null, ran_at: string|null}>
+     */
+    function DatabaseMigrationStatus(string|array $source, string $connection = 'default'): array
+    {
+        return DenovaMigrator::status($source, $connection);
+    }
+}
+

@@ -4,13 +4,16 @@
 declare(strict_types=1);
 
 /**
- * DENOVA CLI Tool (v0.1.0 experimental)
+ * DENOVA CLI Tool
  * Usage:
  *   php cli/denova create <name>
  *   php cli/denova serve [host:port]
  *   php cli/denova make:page <name>
- *   php cli/denova make:module <name>
+ *   php cli/denova make:controller <name>
+ *   php cli/denova make:module <name> [--extension]
+ *   php cli/denova make:auth
  *   php cli/denova module:list
+ *   php cli/denova module:info <name>
  *   php cli/denova version
  *   php cli/denova help
  */
@@ -41,12 +44,44 @@ switch ($command) {
             exit(0);
         }
         echo "Modul DENOVA yang tersedia:" . PHP_EOL;
-        echo str_repeat('-', 64) . PHP_EOL;
+        echo str_repeat('-', 78) . PHP_EOL;
         foreach ($modules as $module) {
             $meta = $module['metadata'];
             $ver = (string) ($meta['version'] ?? '0.1.0');
             $desc = (string) ($meta['description'] ?? '');
-            echo sprintf("  %-14s v%-8s %s" . PHP_EOL, $module['name'], $ver, $desc);
+            $tag = ($meta['manifest'] ?? '') === 'denova-module.json' ? '[ext]' : '[mod]';
+            echo sprintf("  %-5s %-14s v%-8s %s" . PHP_EOL, $tag, $module['name'], $ver, $desc);
+        }
+        exit(0);
+
+    case 'module:info':
+        $name = strtolower($args[1] ?? '');
+        if ($name === '') {
+            fwrite(STDERR, "Usage: denova module:info <module-name>" . PHP_EOL);
+            exit(1);
+        }
+        $info = DenovaApp()->modules->info($name);
+        if ($info === null) {
+            fwrite(STDERR, "Error: module '{$name}' was not found." . PHP_EOL);
+            exit(1);
+        }
+        $meta = $info['metadata'];
+        echo "Nama        : " . ($meta['name'] ?? $info['name']) . PHP_EOL;
+        echo "Versi       : " . ($meta['version'] ?? '0.1.0') . PHP_EOL;
+        echo "Manifest    : " . ($meta['manifest'] ?? 'none') . PHP_EOL;
+        echo "Entry       : " . $info['path'] . PHP_EOL;
+        echo "Deskripsi   : " . ($meta['description'] ?? '-') . PHP_EOL;
+        if (!empty($meta['author'])) {
+            echo "Author      : " . $meta['author'] . PHP_EOL;
+        }
+        if (!empty($meta['license'])) {
+            echo "Lisensi     : " . $meta['license'] . PHP_EOL;
+        }
+        if (!empty($meta['denova'])) {
+            echo "DENOVA      : " . $meta['denova'] . PHP_EOL;
+        }
+        if (!empty($meta['requires']) && is_array($meta['requires'])) {
+            echo "Requires    : " . implode(', ', $meta['requires']) . PHP_EOL;
         }
         exit(0);
 
@@ -95,8 +130,9 @@ switch ($command) {
 
     case 'make:module':
         $name = strtolower($args[1] ?? '');
+        $isExtension = in_array('--extension', $args, true);
         if ($name === '' || preg_match('/^[a-z0-9_-]+$/', $name) !== 1) {
-            fwrite(STDERR, "Usage: denova make:module <module-name> (lowercase letters, numbers, -, _ only)" . PHP_EOL);
+            fwrite(STDERR, "Usage: denova make:module <module-name> [--extension]" . PHP_EOL);
             exit(1);
         }
         $dir = (getcwd() ?: '.') . '/modules/' . $name;
@@ -106,12 +142,22 @@ switch ($command) {
         }
         mkdir($dir, 0755, true);
         $prefix = str_replace(' ', '', ucwords(str_replace(['-', '_'], ' ', $name)));
-        $manifest = json_encode([
+        $manifestName = $isExtension ? 'denova-module.json' : 'module.json';
+        $manifestData = [
             'name' => $name,
             'version' => '0.1.0',
-            'description' => "Custom DENOVA module: {$name}.",
+            'description' => $isExtension
+                ? "Community DENOVA extension: {$name}."
+                : "Custom DENOVA module: {$name}.",
             'license' => 'MIT',
-        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        ];
+        if ($isExtension) {
+            $manifestData['denova'] = '>=' . \Denova\Core\Application::VERSION;
+            $manifestData['entry'] = 'module.php';
+            $manifestData['requires'] = [];
+            $manifestData['tags'] = ['community', 'extension'];
+        }
+        $manifest = json_encode($manifestData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
         $code = <<<PHP
         <?php
 
@@ -129,9 +175,9 @@ switch ($command) {
         }
 
         PHP;
-        file_put_contents($dir . '/module.json', $manifest);
+        file_put_contents($dir . '/' . $manifestName, $manifest);
         file_put_contents($dir . '/module.php', $code);
-        echo "Modul dibuat: {$dir}" . PHP_EOL;
+        echo "Modul dibuat ({$manifestName}): {$dir}" . PHP_EOL;
         exit(0);
 
     case 'make:controller':
@@ -315,15 +361,16 @@ function printHelp(): void
       php cli/denova <command> [arguments]
 
     Commands:
-      create <name>          Membuat proyek DENOVA baru
-      serve [host:port]      Menjalankan development server bawaan PHP (default 127.0.0.1:8080)
-      make:page <name>       Membuat template halaman baru di folder pages/
-      make:controller <name> Membuat controller baru di folder controllers/
-      make:module <name>     Membuat kerangka modul baru di folder modules/
-      make:auth              Membuat template halaman login, register, dan account
-      module:list            Menampilkan daftar modul yang tersedia
-      version                Menampilkan versi DENOVA
-      help                   Menampilkan bantuan ini
+      create <name>                 Membuat proyek DENOVA baru
+      serve [host:port]             Menjalankan development server bawaan PHP (default 127.0.0.1:8080)
+      make:page <name>              Membuat template halaman baru di folder pages/
+      make:controller <name>        Membuat controller baru di folder controllers/
+      make:module <name> [--extension] Membuat modul baru (atau ekstensi denova-module.json)
+      make:auth                     Membuat template halaman login, register, dan account
+      module:list                   Menampilkan daftar modul yang tersedia
+      module:info <name>            Menampilkan detail manifest dan dependensi modul
+      version                       Menampilkan versi DENOVA
+      help                          Menampilkan bantuan ini
 
     TEXT;
 }
