@@ -6,6 +6,8 @@ examples/basic/storage/*
 !examples/basic/storage/.gitkeep
 examples/rest-api/storage/*
 !examples/rest-api/storage/.gitkeep
+examples/blog/storage/*
+!examples/blog/storage/.gitkeep
 .env
 .DS_Store
 Thumbs.db

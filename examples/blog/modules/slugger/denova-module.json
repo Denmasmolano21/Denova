@@ -1,0 +1,11 @@
+{
+    "name": "slugger",
+    "version": "1.0.0",
+    "description": "Community DENOVA extension providing URL-safe SluggerMake() helper.",
+    "author": "Komunitas DENOVA",
+    "license": "MIT",
+    "denova": ">=0.3.0",
+    "entry": "src/bootstrap.php",
+    "requires": [],
+    "tags": ["community", "blog", "string"]
+}

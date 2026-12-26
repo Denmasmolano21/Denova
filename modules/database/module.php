@@ -113,7 +113,19 @@ if (!function_exists('DatabaseExecute')) {
     function DatabaseExecute(string $sql, array $params = [], string $connection = 'default'): PDOStatement
     {
         $stmt = DatabaseConnection($connection)->prepare($sql);
-        $stmt->execute($params);
+        foreach ($params as $key => $value) {
+            $paramKey = is_int($key) ? $key + 1 : $key;
+            if (is_int($value)) {
+                $stmt->bindValue($paramKey, $value, PDO::PARAM_INT);
+            } elseif (is_bool($value)) {
+                $stmt->bindValue($paramKey, $value ? 1 : 0, PDO::PARAM_INT);
+            } elseif ($value === null) {
+                $stmt->bindValue($paramKey, null, PDO::PARAM_NULL);
+            } else {
+                $stmt->bindValue($paramKey, (string) $value, PDO::PARAM_STR);
+            }
+        }
+        $stmt->execute();
         return $stmt;
     }
 }

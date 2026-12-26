@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 /**
  * DENOVA — Build the Web, Your Way.
- * Public bootstrap and functional API entry point (v0.1.0 experimental).
+ * Public bootstrap and functional API entry point (v0.4.0 experimental).
  */
 
+require_once __DIR__ . '/core/Env.php';
 require_once __DIR__ . '/core/Config.php';
 require_once __DIR__ . '/core/Request.php';
 require_once __DIR__ . '/core/Response.php';
@@ -19,6 +20,7 @@ require_once __DIR__ . '/core/View.php';
 require_once __DIR__ . '/core/Application.php';
 
 use Denova\Core\Application;
+use Denova\Core\Env;
 use Denova\Core\HttpException;
 use Denova\Core\Request;
 use Denova\Core\Response;
@@ -74,6 +76,24 @@ function DenovaConfig(string|array $key, mixed $value = null): mixed
     $app->config->set($key, $value);
     $app->syncConfig();
     return $value;
+}
+
+/**
+ * Load environment variables from a .env file into the runtime.
+ *
+ * @return array<string, string>
+ */
+function LoadEnv(string $path, bool $override = false): array
+{
+    return Env::load($path, $override);
+}
+
+/**
+ * Retrieve an environment variable (with casting for true/false/null/empty).
+ */
+function Env(string $key, mixed $default = null): mixed
+{
+    return Env::get($key, $default);
 }
 
 /**
@@ -140,12 +160,27 @@ function OnWebShutdown(callable $callback): void
 
 /**
  * Register a route handler for an HTTP method and path pattern.
+ * Accepts closures/callables or [ControllerClass::class, 'method'] bindings.
  *
+ * @param callable|array{0: class-string|object, 1: string} $handler
  * @param array<int, callable> $middlewares
  */
-function CreateRoute(string $method, string $path, callable $handler, array $middlewares = []): void
+function CreateRoute(string $method, string $path, callable|array $handler, array $middlewares = []): void
 {
     DenovaApp()->router->add($method, $path, $handler, $middlewares);
+}
+
+/**
+ * Group routes under a shared URL prefix and optional middleware array.
+ * Usage:
+ * - CreateGroup('/api', [ApiCorsMiddleware()], function (): void { ... });
+ * - CreateGroup('/admin', function (): void { ... });
+ *
+ * @param array<int, callable>|callable $middlewaresOrCallback
+ */
+function CreateGroup(string $prefix, array|callable $middlewaresOrCallback, ?callable $callback = null): void
+{
+    DenovaApp()->router->group($prefix, $middlewaresOrCallback, $callback);
 }
 
 /**

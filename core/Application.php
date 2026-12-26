@@ -12,7 +12,7 @@ use Throwable;
  */
 class Application
 {
-    public const VERSION = '0.3.1';
+    public const VERSION = '0.4.0';
 
     private const ALLOWED_EVENTS = [
         'OnWebStart',
@@ -52,16 +52,21 @@ class Application
         $frameworkRoot = dirname(__DIR__);
         $appRoot = $basePath ?? (getcwd() ?: $frameworkRoot);
 
+        $envFile = $appRoot . DIRECTORY_SEPARATOR . '.env';
+        if (is_file($envFile)) {
+            Env::load($envFile);
+        }
+
         $defaults = [
             'app' => [
-                'name' => 'DENOVA App',
-                'env' => 'development',
-                'debug' => true,
+                'name' => (string) Env::get('APP_NAME', 'DENOVA App'),
+                'env' => (string) Env::get('APP_ENV', 'development'),
+                'debug' => (bool) Env::get('APP_DEBUG', true),
                 'base_path' => $appRoot,
                 'pages_path' => $appRoot . DIRECTORY_SEPARATOR . 'pages',
                 'layout' => null,
                 'log_file' => null,
-                'allow_external_redirects' => false,
+                'allow_external_redirects' => (bool) Env::get('APP_ALLOW_EXTERNAL_REDIRECTS', false),
             ],
             'modules' => [
                 'paths' => [

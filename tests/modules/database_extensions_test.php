@@ -162,7 +162,7 @@ return [
                 'name' => 'custom_ext',
                 'version' => '1.2.0',
                 'description' => 'Extension with custom entry',
-                'denova' => '^0.3.0',
+                'denova' => '^' . \Denova\Core\Application::VERSION,
                 'entry' => 'src/bootstrap.php',
                 'requires' => ['base_ext'],
             ]));
